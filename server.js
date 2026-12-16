@@ -1,4 +1,3 @@
-
 const express = require("express");
 const path = require("path");
 
@@ -7,7 +6,10 @@ app.use(express.json({ limit: "1mb" }));
 
 const PORT = process.env.PORT || 3000;
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
-const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+
+// Updated Gemini model
+const GEMINI_MODEL = "gemini-3.5-flash-lite";
+
 const SEARXNG_URL = process.env.SEARXNG_URL;
 
 app.use(express.static(__dirname, {
@@ -23,7 +25,7 @@ app.post("/api/chat", async (req, res) => {
   try {
     if (!GEMINI_API_KEY) {
       return res.status(500).json({
-        error: "AI service is not configured."
+        error: "Gemini API key is not configured."
       });
     }
 
@@ -35,6 +37,10 @@ app.post("/api/chat", async (req, res) => {
       });
     }
 
+    const history = Array.isArray(req.body.history)
+      ? req.body.history.slice(-10)
+      : [];
+
     let searchContext = "Web search is not configured.";
 
     if (SEARXNG_URL) {
@@ -44,8 +50,10 @@ app.post("/api/chat", async (req, res) => {
         searchUrl.searchParams.set("format", "json");
 
         const searchResponse = await fetch(searchUrl);
+
         if (searchResponse.ok) {
           const searchData = await searchResponse.json();
+
           searchContext = (searchData.results || [])
             .slice(0, 6)
             .map(item =>
@@ -58,35 +66,40 @@ app.post("/api/chat", async (req, res) => {
       }
     }
 
-    const history = Array.isArray(req.body.history)
-      ? req.body.history.slice(-10)
-      : [];
-
     const prompt = `
-You are JYOTIRVANI, a helpful voice assistant.
-Answer clearly and accurately.
-Use the web search results when relevant.
-If search is unavailable, do not pretend you searched.
-For current facts, explain uncertainty when necessary.
+You are JYOTIRVANI, a helpful and intelligent AI assistant.
+
+Answer naturally, accurately and clearly.
+Keep spoken answers reasonably concise.
+Use simple language when appropriate.
+Do not invent facts or pretend to have searched the web.
 
 WEB SEARCH RESULTS:
 ${searchContext}
 
-CONVERSATION:
+CONVERSATION HISTORY:
 ${history.map(item =>
-  `${item.role === "model" ? "Assistant" : "User"}: ${String(item.text || "").slice(0, 3000)}`
+  `${item.role === "model" ? "JYOTIRVANI" : "User"}: ${String(item.text || "").slice(0, 3000)}`
 ).join("\n")}
 
-USER: ${message}
+CURRENT USER MESSAGE:
+${message}
+
+Reply as JYOTIRVANI.
 `;
 
     const aiResponse = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`,
+      "https://generativelanguage.googleapis.com/v1beta/interactions",
       {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": GEMINI_API_KEY
+        },
         body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }]
+          model: GEMINI_MODEL,
+          input: prompt,
+          store: false
         })
       }
     );
@@ -94,19 +107,36 @@ USER: ${message}
     const data = await aiResponse.json();
 
     if (!aiResponse.ok) {
+      console.error("Gemini API error:", data);
+
       return res.status(aiResponse.status).json({
-        error: data.error?.message || "AI request failed."
+        error: data.error?.message || "Gemini request failed."
       });
     }
 
-    const reply =
-      data.candidates?.[0]?.content?.parts
-        ?.map(part => part.text || "")
-        .join("") || "I could not generate a reply.";
+    const reply = (data.steps || [])
+      .filter(step => step.type === "model_output")
+      .flatMap(step => step.content || [])
+      .filter(item => item.type === "text")
+      .map(item => item.text || "")
+      .join("")
+      .trim();
 
-    res.json({ reply, searched: Boolean(SEARXNG_URL) });
+    if (!reply) {
+      return res.status(502).json({
+        error: "Gemini returned no text response."
+      });
+    }
+
+    res.json({
+      reply,
+      model: GEMINI_MODEL,
+      searched: Boolean(SEARXNG_URL)
+    });
 
   } catch (error) {
+    console.error("Server error:", error);
+
     res.status(500).json({
       error: "The JYOTIRVANI server encountered an error."
     });
@@ -114,6 +144,6 @@ USER: ${message}
 });
 
 app.listen(PORT, () => {
-  console.log(`JYOTIRVANI server running on port ${PORT}`);
+  console.log(`JYOTIRVANI running on port ${PORT}`);
+  console.log(`Gemini model: ${GEMINI_MODEL}`);
 });
-    
