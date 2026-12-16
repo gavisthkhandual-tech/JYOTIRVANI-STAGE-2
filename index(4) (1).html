@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#081321">
+<title>JYOTIRVANI — ALOK</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#081321;color:#f3f7ff}
+#app{height:100dvh;display:flex;flex-direction:column}
+header{height:58px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#101d30;border-bottom:1px solid #263c58}
+.brand{font-weight:800;letter-spacing:2px;font-size:19px}.brand span{color:#62c9ff}
+#status{font-size:12px;color:#a9c4df;text-align:right}
+main{flex:1;min-height:0;display:flex;gap:12px;padding:12px}
+#stage{position:relative;flex:1;min-width:0;min-height:0;overflow:hidden;border:1px solid #2b4564;border-radius:16px;background:radial-gradient(ellipse at 50% 38%,#294665,#0b1728 72%)}
+#avatarCanvas{display:block;width:100%;height:100%}
+#stageButtons{position:absolute;top:12px;right:12px;z-index:5}
+#stageLabel{position:absolute;left:14px;bottom:12px;color:#c4d9ee;font-size:12px;pointer-events:none}
+#panel{width:350px;max-width:43%;min-width:260px;min-height:0;display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid #263c58;border-radius:16px;background:#101d30}
+h2{font-size:16px;margin:0}
+button{border:1px solid #3b5a7c;border-radius:9px;background:#1a304a;color:#fff;padding:10px 12px;font-weight:650;cursor:pointer}
+button:hover{background:#254969}button:disabled{opacity:.5;cursor:not-allowed}
+#messages{flex:1;min-height:90px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:3px}
+.message{max-width:94%;padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap}
+.user{align-self:flex-end;background:#19496e}.bot{align-self:flex-start;background:#23334a}
+#inputRow{display:flex;gap:7px}
+#messageInput{flex:1;min-width:0;background:#081321;color:white;border:1px solid #3b526c;border-radius:9px;padding:11px;font-size:14px}
+#searchRow{display:flex;align-items:center;justify-content:space-between;padding:9px 10px;background:#0b1728;border-radius:9px;font-size:13px}
+#searchToggle{width:18px;height:18px;accent-color:#51bfff}
+#controls,#fileControls{display:flex;flex-wrap:wrap;gap:7px}
+#controls button,#fileControls button{font-size:12px;padding:8px 10px}
+#fileControls input{display:none}
+.small{font-size:11px;color:#a8bfd6;line-height:1.4}
+#stage:fullscreen{width:100vw;height:100dvh;border:0;border-radius:0}
+#stage:fullscreen #avatarCanvas{width:100%;height:100%}
+@media(max-width:720px){
+ main{flex-direction:column;padding:8px;gap:8px}
+ #stage{flex:1;min-height:0}
+ #panel{width:100%;max-width:none;min-width:0;height:44%;padding:9px}
+ #messages{min-height:55px}
+ header{height:50px}.brand{font-size:16px}
+}
+</style>
+<script type="importmap">
+{
+ "imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "@pixiv/three-vrm":"https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.0.0/lib/three-vrm.module.js",
+  "@pixiv/three-vrm-animation":"https://cdn.jsdelivr.net/npm/@pixiv/three-vrm-animation@3.0.0/lib/three-vrm-animation.module.js"
+ }
+}
+</script>
+</head>
+<body>
+<div id="app">
+<header>
+ <div class="brand">JYOTIRVANI <span>AI</span></div>
+ <div id="status">Starting Alok…</div>
+</header>
+<main>
+ <section id="stage">
+  <canvas id="avatarCanvas"></canvas>
+  <div id="stageButtons"><button id="fullscreenBtn">⛶ Full Screen</button></div>
+  <div id="stageLabel">ALOK · Your AI companion</div>
+ </section>
+ <section id="panel">
+  <h2>Chat with Alok</h2>
+  <div id="messages"><div class="message bot">Namaste! I am Alok. How can I help you?</div></div>
+  <div id="searchRow"><label for="searchToggle">AI Search (web information)</label><input id="searchToggle" type="checkbox"></div>
+  <div id="inputRow">
+   <input id="messageInput" placeholder="Ask Alok something…" autocomplete="off">
+   <button id="sendBtn">Send</button><button id="micBtn" title="Speak">🎤</button>
+  </div>
+  <div id="controls">
+   <button data-animation="Relax">Relax</button>
+   <button data-animation="Thinking">Think</button>
+   <button data-animation="Wave">Wave</button>
+   <button data-animation="Dance2">Dance</button>
+   <button data-animation="Spin">Spin</button>
+   <button id="stopBtn">Stop</button>
+  </div>
+  <div id="fileControls">
+   <button id="uploadVRMBtn">Upload VRM</button>
+   <button id="uploadAnimationsBtn">Upload VRMA files</button>
+   <input id="vrmInput" type="file" accept=".vrm,model/gltf-binary">
+   <input id="animationInput" type="file" accept=".vrma,.glb,.gltf" multiple>
+  </div>
+  <div class="small">Voice commands: “Alok, spin”, “clap”, “wave”, “dance”, “jump”, “peace”, or “goodbye”. For AI Search, enable the switch before asking.</div>
+ </section>
+</main>
+</div>
+
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js";
+import { VRMLoaderPlugin, VRMUtils } from "@pixiv/three-vrm";
+import { VRMAnimationLoaderPlugin, createVRMAnimationClip } from "@pixiv/three-vrm-animation";
+
+const $ = id => document.getElementById(id);
+const stage = $("stage"), canvas = $("avatarCanvas"), statusEl = $("status");
+const messages = $("messages"), input = $("messageInput");
+const animationNames = [
+ "FullBody","Relax","Sleepy","LookAround","Pose","Thinking","Greeting",
+ "Clapping","Spin","Squat","Jump","Peace","Blush","Surprised","Dance2",
+ "Sad","Goodbye","Angry","Shoot","Wave","StandingIdle"
+];
+
+let scene, camera, renderer, clock, vrm = null, mixer = null;
+let currentAction = null, currentAnimationName = "";
+let clips = new Map(), objectURLs = [];
+let speaking = false, thinking = false, listening = false;
+let idleTimeout = null, speechRecognition = null, requestInProgress = false;
+let searchEnabled = false, lastActivity = Date.now();
+
+function status(text){statusEl.textContent=text}
+function sayMessage(text, who){
+ const el=document.createElement("div");
+ el.className="message "+who; el.textContent=String(text);
+ messages.appendChild(el); messages.scrollTop=messages.scrollHeight;
+}
+function activity(){lastActivity=Date.now();clearTimeout(idleTimeout);idleTimeout=setTimeout(()=>{
+ if(!speaking&&!thinking&&!listening&&!requestInProgress) playAnimation("Dance2");
+},15000)}
+function setExpression(name,value){
+ try{vrm?.expressionManager?.setValue(name,value)}catch(e){}
+}
+
+function init(){
+ scene=new THREE.Scene();
+ scene.background=new THREE.Color(0x0b1728);
+ camera=new THREE.PerspectiveCamera(30,1,0.1,100);
+ camera.position.set(0,1.4,3.5);
+ renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+ renderer.outputColorSpace=THREE.SRGBColorSpace;
+ scene.add(new THREE.HemisphereLight(0xffffff,0x53627a,2));
+ const key=new THREE.DirectionalLight(0xffffff,2.1);key.position.set(1,2,3);scene.add(key);
+ const fill=new THREE.DirectionalLight(0x8acfff,0.8);fill.position.set(-2,1,-2);scene.add(fill);
+ clock=new THREE.Clock();
+ resize();
+ window.addEventListener("resize",resize);
+ renderer.setAnimationLoop(render);
+}
+function resize(){
+ if(!renderer||!camera)return;
+ const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);
+ camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);
+ if(vrm)fitAvatar();
+}
+function fitAvatar(){
+ if(!vrm)return;
+ vrm.scene.updateMatrixWorld(true);
+ const box=new THREE.Box3().setFromObject(vrm.scene);
+ if(box.isEmpty())return;
+ const size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
+ const height=Math.max(size.y,1.4), fov=THREE.MathUtils.degToRad(camera.fov);
+ const distV=(height*0.5)/Math.tan(fov*0.5);
+ const distH=(size.x*0.5)/(Math.tan(fov*0.5)*Math.max(camera.aspect,0.25));
+ const distance=Math.max(distV,distH)*1.35;
+ camera.position.set(center.x,center.y,center.z+distance);
+ camera.near=Math.max(0.01,distance/100);camera.far=distance*100;
+ camera.lookAt(center);camera.updateProjectionMatrix();
+}
+function render(){
+ const dt=Math.min(clock.getDelta(),0.05);
+ if(mixer)mixer.update(dt);
+ if(vrm){
+  vrm.update(dt);
+  if(speaking){
+   const amount=0.15+0.55*Math.abs(Math.sin(performance.now()/90));
+   setExpression("aa",amount);
+  }else setExpression("aa",0);
+ }
+ renderer.render(scene,camera);
+}
+async function loadVRM(source){
+ status("Loading avatar…");
+ try{
+  const loader=new GLTFLoader();loader.register(parser=>new VRMLoaderPlugin(parser));
+  const gltf=await loader.loadAsync(source);
+  const nextVRM=gltf.userData.vrm;
+  if(!nextVRM)throw new Error("This file did not contain a VRM avatar.");
+  VRMUtils.removeUnnecessaryVertices(gltf.scene);
+  VRMUtils.combineSkeletons(gltf.scene);
+  if(vrm){scene.remove(vrm.scene);VRMUtils.deepDispose(vrm.scene)}
+  vrm=nextVRM;vrm.scene.rotation.y=Math.PI;scene.add(vrm.scene);
+  mixer=new THREE.AnimationMixer(vrm.scene);currentAction=null;
+  fitAvatar();
+  status("Avatar loaded · loading animations…");
+  await loadDefaultAnimations();
+  playAnimation("Relax",true);
+  return true;
+ }catch(err){console.error(err);status("Avatar failed to load");sayMessage("Could not load the VRM. Check the file and try again.","bot");return false}
+}
+async function loadVRMA(name,url){
+ if(!vrm||!mixer){status("Load the VRM avatar first");return false}
+ try{
+  const loader=new GLTFLoader();loader.register(parser=>new VRMAnimationLoaderPlugin(parser));
+  const gltf=await loader.loadAsync(url);
+  const anim=gltf.userData.vrmAnimations?.[0];
+  if(!anim)throw new Error("No VRM animation found in this file.");
+  const clip=createVRMAnimationClip(anim,vrm);
+  clips.set(name,clip);
+  console.log("Animation loaded:",name);
+  return true;
+ }catch(err){console.warn("Animation load failed:",name,err);return false}
+}
+async function loadDefaultAnimations(){
+ for(const name of animationNames){
+  await loadVRMA(name,`animations/${name}.vrma`);
+ }
+ status("Alok is ready");
+}
+function playAnimation(name,loop=false){
+ if(!vrm||!mixer){status("Upload Alok's VRM first");return false}
+ const clip=clips.get(name);
+ if(!clip){status(`Animation not loaded: ${name}`);return false}
+ if(currentAction){currentAction.fadeOut(0.22)}
+ const action=mixer.clipAction(clip);
+ action.reset();action.enabled=true;
+ action.setLoop(loop?THREE.LoopRepeat:THREE.LoopOnce,loop?Infinity:1);
+ action.clampWhenFinished=!loop;action.fadeIn(0.22).play();
+ currentAction=action;currentAnimationName=name;
+ status("Alok · "+name);
+ if(!loop){
+  const duration=clip.duration;
+  setTimeout(()=>{
+   if(currentAction===action&&!speaking&&!thinking&&!listening&&!requestInProgress){
+    playAnimation("Relax",true);activity();
+   }
+  },Math.max(300,duration*1000+180));
+ }
+ return true;
+}
+function idle(){
+ if(!speaking&&!thinking&&!listening&&!requestInProgress){
+  if(clips.has("Relax"))playAnimation("Relax",true);
+  else if(clips.has("StandingIdle"))playAnimation("StandingIdle",true);
+ }
+ activity();
+}
+async function uploadVRMFile(file){
+ const url=URL.createObjectURL(file);objectURLs.push(url);await loadVRM(url);
+}
+$("uploadVRMBtn").addEventListener("click",()=>$("vrmInput").click());
+$("uploadAnimationsBtn").addEventListener("click",()=>$("animationInput").click());
+$("vrmInput").addEventListener("change",async e=>{
+ const file=e.target.files?.[0];if(file)await uploadVRMFile(file);e.target.value="";
+});
+$("animationInput").addEventListener("change",async e=>{
+ const files=Array.from(e.target.files||[]);
+ for(const file of files){
+  const name=file.name.replace(/\.(vrma|glb|gltf)$/i,"");
+  const url=URL.createObjectURL(file);objectURLs.push(url);
+  await loadVRMA(name,url);
+ }
+ status(`Loaded ${files.length} uploaded animation file(s)`);
+ e.target.value="";
+});
+document.querySelectorAll("[data-animation]").forEach(btn=>btn.addEventListener("click",()=>{
+ const name=btn.dataset.animation;playAnimation(name);activity();
+}));
+$("stopBtn").addEventListener("click",()=>{if(currentAction){currentAction.fadeOut(0.15);currentAction=null}idle()});
+
+function detectCommand(text){
+ const t=text.toLowerCase();
+ const rules=[
+  [["spin","spinning","turn around"],"Spin"],
+  [["clap","clapping"],"Clapping"],
+  [["wave","waving"],"Wave"],
+  [["dance","dancing"],"Dance2"],
+  [["jump","jumping"],"Jump"],
+  [["squat"],"Squat"],
+  [["peace sign","peace"],"Peace"],
+  [["goodbye","say bye"],"Goodbye"],
+  [["greet","greeting"],"Greeting"],
+  [["think","thinking"],"Thinking"],
+  [["look around"],"LookAround"],
+  [["sleepy","sleep"],"Sleepy"],
+  [["angry"],"Angry"],
+  [["surprised"],"Surprised"],
+  [["sad"],"Sad"],
+  [["pose"],"Pose"]
+ ];
+ for(const [words,name] of rules)if(words.some(word=>t.includes(word)))return name;
+ return null;
+}
+function speak(text){
+ return new Promise(resolve=>{
+  if(!("speechSynthesis" in window)){resolve();return}
+  window.speechSynthesis.cancel();
+  const utterance=new SpeechSynthesisUtterance(text);
+  utterance.lang="en-IN";utterance.rate=0.96;utterance.pitch=0.88;
+  const voices=window.speechSynthesis.getVoices();
+  const en=voices.filter(v=>/^en/i.test(v.lang));
+  const male=en.find(v=>/male|david|mark|guy|daniel/i.test(v.name));
+  if(male)utterance.voice=male;else if(en.length)utterance.voice=en[0];
+  speaking=true;status("Alok is speaking…");
+  utterance.onend=()=>{speaking=false;setExpression("aa",0);resolve()};
+  utterance.onerror=()=>{speaking=false;setExpression("aa",0);resolve()};
+  window.speechSynthesis.speak(utterance);
+ });
+}
+async function sendMessage(raw){
+ const text=String(raw||"").trim();if(!text||requestInProgress)return;
+ sayMessage(text,"user");input.value="";activity();
+ const command=detectCommand(text);
+ if(command){
+  const ok=playAnimation(command);
+  sayMessage(ok?`Certainly. Playing ${command}.`:`I couldn't load the ${command} animation. Upload its VRMA file first.`,"bot");
+  return;
+ }
+ requestInProgress=true;thinking=true;listening=false;
+ playAnimation("Thinking",true);status("Alok is thinking…");
+ try{
+  const response=await fetch("/api/chat",{
+   method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    message:text,
+    mode:searchEnabled?"search":"chat",
+    search:searchEnabled
+   })
+  });
+  if(!response.ok)throw new Error(`Chat server returned ${response.status}`);
+  const data=await response.json();
+  const answer=data.reply??data.response??data.answer??data.text;
+  if(typeof answer!=="string"||!answer.trim())throw new Error("The server returned no answer.");
+  sayMessage(answer,"bot");
+  thinking=false;requestInProgress=false;
+  if(clips.has("Relax"))playAnimation("Relax",true);
+  await speak(answer);
+ }catch(err){
+  console.error(err);sayMessage("I couldn't reach the AI service. Please check the server and try again.","bot");
+ }finally{
+  thinking=false;requestInProgress=false;listening=false;idle();
+ }
+}
+$("sendBtn").addEventListener("click",()=>sendMessage(input.value));
+input.addEventListener("keydown",e=>{if(e.key==="Enter")sendMessage(input.value)});
+$("searchToggle").addEventListener("change",e=>{
+ searchEnabled=e.target.checked;
+ status(searchEnabled?"AI Search selected (backend support required)":"Normal AI mode");
+});
+
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SpeechRecognition){
+ speechRecognition=new SpeechRecognition();
+ speechRecognition.lang="en-IN";speechRecognition.continuous=false;speechRecognition.interimResults=false;
+ speechRecognition.onstart=()=>{listening=true;thinking=false;status("Alok is listening…");playAnimation("Relax",true);activity()};
+ speechRecognition.onresult=e=>{const transcript=e.results?.[0]?.[0]?.transcript||"";listening=false;sendMessage(transcript)};
+ speechRecognition.onerror=e=>{listening=false;status("Microphone error: "+e.error);idle()};
+ speechRecognition.onend=()=>{listening=false};
+}
+$("micBtn").addEventListener("click",()=>{
+ if(!speechRecognition){sayMessage("Voice input is not supported in this browser. Try Chrome and allow microphone access.","bot");return}
+ try{speechRecognition.start()}catch(err){console.warn(err)}
+});
+$("fullscreenBtn").addEventListener("click",async()=>{
+ try{
+  if(!document.fullscreenElement)await stage.requestFullscreen();
+  else await document.exitFullscreen();
+ }catch(err){console.warn("Fullscreen unavailable",err)}
+});
+document.addEventListener("fullscreenchange",()=>{
+ $("fullscreenBtn").textContent=document.fullscreenElement?"✕ Exit Full Screen":"⛶ Full Screen";
+ setTimeout(resize,120);
+});
+window.addEventListener("beforeunload",()=>objectURLs.forEach(URL.revokeObjectURL));
+
+init();
+loadVRM("avatar.vrm").then(ok=>{if(ok)idle()});
+</script>
+</body>
+</html>
