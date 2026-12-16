@@ -1,149 +1,124 @@
-const express = require("express");
-const path = require("path");
+import express from "express";
+import path from "path";
+import { fileURLToPath } from "url";
 
 const app = express();
-app.use(express.json({ limit: "1mb" }));
-
 const PORT = process.env.PORT || 3000;
-const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 
-// Updated Gemini model
-const GEMINI_MODEL = "gemini-3.5-flash-lite";
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
-const SEARXNG_URL = process.env.SEARXNG_URL;
+app.use(express.json({ limit: "2mb" }));
+app.use(express.static(__dirname));
 
-app.use(express.static(__dirname, {
-  index: false,
-  dotfiles: "deny"
-}));
+function extractReply(data) {
+  if (typeof data.output_text === "string") {
+    return data.output_text;
+  }
 
-app.get("/", (req, res) => {
-  res.sendFile(path.join(__dirname, "index.html"));
-});
+  if (typeof data.text === "string") {
+    return data.text;
+  }
+
+  if (typeof data.reply === "string") {
+    return data.reply;
+  }
+
+  if (Array.isArray(data.outputs)) {
+    return data.outputs
+      .flatMap(item => item.content || [])
+      .map(item => item.text || "")
+      .filter(Boolean)
+      .join("\n");
+  }
+
+  if (Array.isArray(data.output)) {
+    return data.output
+      .flatMap(item => item.content || [])
+      .map(item => item.text || "")
+      .filter(Boolean)
+      .join("\n");
+  }
+
+  return "";
+}
 
 app.post("/api/chat", async (req, res) => {
   try {
-    if (!GEMINI_API_KEY) {
-      return res.status(500).json({
-        error: "Gemini API key is not configured."
-      });
-    }
+    const message = req.body?.message;
 
-    const message = String(req.body.message || "").trim();
-
-    if (!message) {
+    if (!message || typeof message !== "string") {
       return res.status(400).json({
-        error: "Please enter a message."
+        error: "Please provide a message."
       });
     }
 
-    const history = Array.isArray(req.body.history)
-      ? req.body.history.slice(-10)
-      : [];
+    const apiKey = process.env.GEMINI_API_KEY;
 
-    let searchContext = "Web search is not configured.";
-
-    if (SEARXNG_URL) {
-      try {
-        const searchUrl = new URL("/search", SEARXNG_URL);
-        searchUrl.searchParams.set("q", message);
-        searchUrl.searchParams.set("format", "json");
-
-        const searchResponse = await fetch(searchUrl);
-
-        if (searchResponse.ok) {
-          const searchData = await searchResponse.json();
-
-          searchContext = (searchData.results || [])
-            .slice(0, 6)
-            .map(item =>
-              `Title: ${item.title}\nURL: ${item.url}\nSummary: ${item.content}`
-            )
-            .join("\n\n") || "No search results found.";
-        }
-      } catch (error) {
-        searchContext = "Web search is temporarily unavailable.";
-      }
+    if (!apiKey) {
+      return res.status(500).json({
+        error: "GEMINI_API_KEY is not configured on Render."
+      });
     }
 
-    const prompt = `
-You are JYOTIRVANI, a helpful and intelligent AI assistant.
-
-Answer naturally, accurately and clearly.
-Keep spoken answers reasonably concise.
-Use simple language when appropriate.
-Do not invent facts or pretend to have searched the web.
-
-WEB SEARCH RESULTS:
-${searchContext}
-
-CONVERSATION HISTORY:
-${history.map(item =>
-  `${item.role === "model" ? "JYOTIRVANI" : "User"}: ${String(item.text || "").slice(0, 3000)}`
-).join("\n")}
-
-CURRENT USER MESSAGE:
-${message}
-
-Reply as JYOTIRVANI.
-`;
-
-    const aiResponse = await fetch(
+    const response = await fetch(
       "https://generativelanguage.googleapis.com/v1beta/interactions",
       {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "x-goog-api-key": GEMINI_API_KEY
+          "x-goog-api-key": apiKey
         },
         body: JSON.stringify({
-          model: GEMINI_MODEL,
-          input: prompt,
+          model: "gemini-3.5-flash-lite",
+          input: message,
           store: false
         })
       }
     );
 
-    const data = await aiResponse.json();
+    const data = await response.json();
 
-    if (!aiResponse.ok) {
+    if (!response.ok) {
       console.error("Gemini API error:", data);
 
-      return res.status(aiResponse.status).json({
-        error: data.error?.message || "Gemini request failed."
+      return res.status(response.status).json({
+        error: data.error?.message || "AI service request failed."
       });
     }
 
-    const reply = (data.steps || [])
-      .filter(step => step.type === "model_output")
-      .flatMap(step => step.content || [])
-      .filter(item => item.type === "text")
-      .map(item => item.text || "")
-      .join("")
-      .trim();
+    const reply = extractReply(data);
 
     if (!reply) {
+      console.error("Unexpected Gemini response:", data);
+
       return res.status(502).json({
-        error: "Gemini returned no text response."
+        error: "The AI returned an empty response."
       });
     }
 
-    res.json({
-      reply,
-      model: GEMINI_MODEL,
-      searched: Boolean(SEARXNG_URL)
-    });
+    return res.json({ reply });
 
   } catch (error) {
-    console.error("Server error:", error);
+    console.error("Chat server error:", error);
 
-    res.status(500).json({
-      error: "The JYOTIRVANI server encountered an error."
+    return res.status(500).json({
+      error: "Server error while processing your message."
     });
   }
 });
 
+app.get("/health", (req, res) => {
+  res.json({
+    status: "online",
+    project: "JYOTIRVANI"
+  });
+});
+
+app.get("*", (req, res) => {
+  res.sendFile(path.join(__dirname, "index.html"));
+});
+
 app.listen(PORT, () => {
-  console.log(`JYOTIRVANI running on port ${PORT}`);
-  console.log(`Gemini model: ${GEMINI_MODEL}`);
+  console.log(`JYOTIRVANI server running on port ${PORT}`);
 });
