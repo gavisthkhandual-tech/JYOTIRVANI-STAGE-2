@@ -7,9 +7,7 @@
 <title>JYOTIRVANI | ALOK</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -51,8 +49,12 @@ main {
   position: relative;
   min-width: 0;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse at 50% 40%, #1b3450 0%, #0b1424 48%, #050912 100%);
+  background: radial-gradient(
+    ellipse at 50% 40%,
+    #1b3450 0%,
+    #0b1424 48%,
+    #050912 100%
+  );
 }
 
 #avatarCanvas {
@@ -315,7 +317,8 @@ body.fullscreenMode #exitFull {
 
     <div id="messages">
       <div class="message bot">
-        Hello! I am Alok. Welcome to Jyotirvani. How can I help you?
+        Namaste! I am Alok, your AI companion from Jyotirvani.
+        How can I help you today?
       </div>
     </div>
 
@@ -330,6 +333,7 @@ body.fullscreenMode #exitFull {
 
     <div class="section">
       <div class="sectionTitle">AVATAR ACTIONS</div>
+
       <div class="gestureGrid">
         <button data-gesture="namaste">🙏 Namaste</button>
         <button data-gesture="wave">👋 Wave</button>
@@ -373,13 +377,7 @@ const fileInput = document.getElementById("fileInput");
 
 const scene = new THREE.Scene();
 
-const camera = new THREE.PerspectiveCamera(
-  30,
-  1,
-  0.1,
-  100
-);
-
+const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
 camera.position.set(0, 1.35, 3.5);
 
 const renderer = new THREE.WebGLRenderer({
@@ -404,7 +402,6 @@ scene.add(fillLight);
 const clock = new THREE.Clock();
 
 let currentVRM = null;
-let mixer = null;
 
 /* ---------------- AVATAR VARIABLES ---------------- */
 
@@ -420,9 +417,12 @@ let targetPose = {};
 let speakingPhase = 0;
 let blinkTimer = 2;
 let blinkAmount = 0;
+
 let turnActive = false;
 let turnStart = 0;
 let initialYaw = 0;
+
+let cameraFramed = false;
 
 const boneNames = [
   "hips", "spine", "chest", "upperChest",
@@ -463,6 +463,10 @@ function resizeAvatar() {
   camera.updateProjectionMatrix();
 
   renderer.setSize(width, height, false);
+
+  if (currentVRM && cameraFramed) {
+    frameCamera();
+  }
 }
 
 window.addEventListener("resize", resizeAvatar);
@@ -512,16 +516,13 @@ function resetPose() {
     targetPose[name] = new THREE.Quaternion();
   }
 
-  /*
-    Starting arm-rest adjustments.
-    These may need calibration for the particular VRM rig.
-  */
-
+  // Relaxed resting arm position.
   setBoneTarget("leftUpperArm", 0, 0, -0.65);
   setBoneTarget("rightUpperArm", 0, 0, 0.65);
 
-  setBoneTarget("leftLowerArm", 0, 0, -0.12);
-  setBoneTarget("rightLowerArm", 0, 0, 0.12);
+  // Slight natural bend at both elbows.
+  setBoneTarget("leftLowerArm", -0.12, 0, 0);
+  setBoneTarget("rightLowerArm", -0.12, 0, 0);
 }
 
 function applyPose(blend = 0.12) {
@@ -539,7 +540,7 @@ function applyPose(blend = 0.12) {
 
 /* ---------------- GESTURES ---------------- */
 
-function setGesture(name, duration = 3000) {
+function setGesture(name, duration = 3500) {
   if (!currentVRM) return;
 
   resetPose();
@@ -549,91 +550,126 @@ function setGesture(name, duration = 3000) {
   gestureEndTime = actionStarted + duration;
 
   if (name === "namaste") {
-    setBoneTarget("leftUpperArm", 0, 0, -1.1);
-    setBoneTarget("rightUpperArm", 0, 0, 1.1);
+    // Raise both upper arms.
+    setBoneTarget("leftUpperArm", 0, 0, -1.05);
+    setBoneTarget("rightUpperArm", 0, 0, 1.05);
 
-    setBoneTarget("leftLowerArm", -0.9, 0, 0);
-    setBoneTarget("rightLowerArm", -0.9, 0, 0);
+    // Bend both elbows inward.
+    setBoneTarget("leftLowerArm", -1.05, 0, 0);
+    setBoneTarget("rightLowerArm", -1.05, 0, 0);
 
-    setBoneTarget("leftHand", 0, 0, -0.15);
-    setBoneTarget("rightHand", 0, 0, 0.15);
+    // Turn wrists inward.
+    setBoneTarget("leftHand", 0, 0, -0.35);
+    setBoneTarget("rightHand", 0, 0, 0.35);
+
+    setBoneTarget("head", 0.12, 0, 0);
   }
 
   else if (name === "wave") {
-    setBoneTarget("rightUpperArm", 0, 0, 1.1);
-    setBoneTarget("rightLowerArm", -0.8, 0, 0);
-    setBoneTarget("rightHand", 0, 0, 0.35);
+    setBoneTarget("rightUpperArm", 0, 0, 1.15);
+    setBoneTarget("rightLowerArm", -1.0, 0, 0.1);
+    setBoneTarget("rightHand", 0, 0, 0.25);
+
+    setBoneTarget("leftUpperArm", 0, 0, -0.55);
+    setBoneTarget("leftLowerArm", -0.2, 0, 0);
   }
 
   else if (name === "thinking") {
     setBoneTarget("rightUpperArm", 0, 0, 1.0);
-    setBoneTarget("rightLowerArm", -1.0, 0, 0.2);
-    setBoneTarget("rightHand", -0.2, 0, 0);
+    setBoneTarget("rightLowerArm", -1.15, 0, 0.2);
+    setBoneTarget("rightHand", -0.2, 0, 0.15);
 
     setBoneTarget("head", 0.12, 0, 0.12);
     setBoneTarget("spine", 0.04, 0, 0);
   }
 
   else if (name === "explain") {
-    setBoneTarget("leftUpperArm", 0, 0, -0.8);
-    setBoneTarget("rightUpperArm", 0, 0, 0.8);
+    setBoneTarget("leftUpperArm", 0, 0, -0.85);
+    setBoneTarget("rightUpperArm", 0, 0, 0.85);
 
-    setBoneTarget("leftLowerArm", -0.45, 0, 0);
-    setBoneTarget("rightLowerArm", -0.45, 0, 0);
+    setBoneTarget("leftLowerArm", -0.55, 0, 0);
+    setBoneTarget("rightLowerArm", -0.55, 0, 0);
 
-    setBoneTarget("leftHand", 0, 0, -0.2);
-    setBoneTarget("rightHand", 0, 0, 0.2);
+    setBoneTarget("leftHand", 0, 0, -0.3);
+    setBoneTarget("rightHand", 0, 0, 0.3);
   }
 
   else if (name === "thumb") {
     setBoneTarget("rightUpperArm", 0, 0, 0.8);
-    setBoneTarget("rightLowerArm", -0.9, 0, 0);
+    setBoneTarget("rightLowerArm", -0.95, 0, 0);
+    setBoneTarget("rightHand", 0, 0, 0.15);
 
+    setBoneTarget("rightThumbMetacarpal", 0, 0, -0.45);
     setBoneTarget("rightThumbProximal", 0, 0, -0.7);
     setBoneTarget("rightThumbDistal", 0, 0, -0.4);
 
     setBoneTarget("rightIndexProximal", 0, 0, 0.6);
+    setBoneTarget("rightIndexIntermediate", 0, 0, 0.5);
     setBoneTarget("rightMiddleProximal", 0, 0, 0.6);
+    setBoneTarget("rightMiddleIntermediate", 0, 0, 0.5);
     setBoneTarget("rightRingProximal", 0, 0, 0.6);
+    setBoneTarget("rightRingIntermediate", 0, 0, 0.5);
     setBoneTarget("rightLittleProximal", 0, 0, 0.6);
+    setBoneTarget("rightLittleIntermediate", 0, 0, 0.5);
   }
 
   else if (name === "dance") {
     setBoneTarget("leftUpperArm", 0, 0, -1.0);
     setBoneTarget("rightUpperArm", 0, 0, 1.0);
-    setBoneTarget("leftLowerArm", -0.5, 0, 0);
-    setBoneTarget("rightLowerArm", -0.5, 0, 0);
+
+    setBoneTarget("leftLowerArm", -0.65, 0, 0);
+    setBoneTarget("rightLowerArm", -0.65, 0, 0);
+
+    setBoneTarget("leftHand", 0, 0, -0.25);
+    setBoneTarget("rightHand", 0, 0, 0.25);
+
     setBoneTarget("spine", 0.15, 0, 0);
   }
 }
+
+/* ---------------- GESTURE ANIMATION ---------------- */
 
 function updateGestures() {
   if (!currentVRM) return;
 
   const now = clock.elapsedTime;
+  const elapsed = now - actionStarted;
 
   if (action !== "idle" && now >= gestureEndTime) {
     action = "idle";
     resetPose();
   }
 
-  /*
-    Small idle head movement.
-  */
+  // Wave: move the wrist gently from side to side.
+  if (action === "wave") {
+    const wristWave = Math.sin(elapsed * 7) * 0.3;
+    setBoneTarget("rightHand", 0, wristWave, 0.25);
+  }
 
+  // Dance: add gentle body and wrist movement.
+  if (action === "dance") {
+    const sway = Math.sin(elapsed * 4);
+
+    setBoneTarget("spine", 0.15, sway * 0.12, sway * 0.08);
+    setBoneTarget("leftHand", 0, sway * 0.2, -0.25);
+    setBoneTarget("rightHand", 0, -sway * 0.2, 0.25);
+
+    setBoneTarget("leftLowerArm", -0.65 + sway * 0.12, 0, 0);
+    setBoneTarget("rightLowerArm", -0.65 - sway * 0.12, 0, 0);
+  }
+
+  // Speaking: small natural head and body movements.
+  if (avatarState === "speaking" && action === "idle") {
+    const movement = Math.sin(now * 3) * 0.035;
+
+    setBoneTarget("head", movement, 0, 0);
+    setBoneTarget("spine", Math.sin(now * 2) * 0.015, 0, 0);
+  }
+
+  // Idle: gentle head movement.
   if (action === "idle" && avatarState !== "speaking") {
     const movement = Math.sin(now * 1.2) * 0.025;
     setBoneTarget("head", movement, 0, 0);
-  }
-
-  /*
-    Small movement while speaking.
-  */
-
-  if (avatarState === "speaking" && action === "idle") {
-    const movement = Math.sin(now * 3) * 0.035;
-    setBoneTarget("head", movement, 0, 0);
-    setBoneTarget("spine", Math.sin(now * 2) * 0.015, 0, 0);
   }
 
   applyPose(0.12);
@@ -691,7 +727,10 @@ function frameCamera() {
   const center = box.getCenter(new THREE.Vector3());
 
   const height = Math.max(size.y, 1);
-  const distance = height * 1.65;
+
+  // Increase distance in fullscreen so the character appears smaller.
+  const fullscreen = document.body.classList.contains("fullscreenMode");
+  const distance = height * (fullscreen ? 2.05 : 1.65);
 
   camera.position.set(
     center.x,
@@ -700,6 +739,8 @@ function frameCamera() {
   );
 
   camera.lookAt(center);
+
+  cameraFramed = true;
 }
 
 /* ---------------- VRM LOADING ---------------- */
@@ -740,7 +781,8 @@ async function loadVRMFromArrayBuffer(arrayBuffer) {
           setProgress(100);
           setStatus("ALOK is ready");
 
-          setTimeout(frameCamera, 100);
+          cameraFramed = false;
+          setTimeout(frameCamera, 150);
 
           resolve(currentVRM);
         } catch (error) {
@@ -850,34 +892,35 @@ async function sendMessage(text) {
       throw new Error("Chat server returned " + response.status);
     }
 
-    const data = await response.json();
+    
+const data = await response.json();
 
-    const reply = data.reply || data.response || data.text;
+const reply = data.reply || data.response || data.text;
 
-    if (!reply) {
-      throw new Error("The server returned an empty reply.");
-    }
+if (!reply) {
+  throw new Error("The server returned an empty reply.");
+}
 
-    addMessage(reply, "bot");
+addMessage(reply, "bot");
 
-    avatarState = "speaking";
-    setStatus("Alok is speaking...");
+avatarState = "speaking";
+setStatus("Alok is speaking...");
 
-    speak(reply);
+speak(reply);
 
-  } catch (error) {
-    console.error(error);
+} catch (error) {
+  console.error(error);
 
-    addMessage(
-      "I am having trouble connecting right now. Please try again.",
-      "bot"
-    );
+  addMessage(
+    "I am having trouble connecting right now. Please try again.",
+    "bot"
+  );
 
-    avatarState = "idle";
-    setStatus("Connection problem");
-  }
+  avatarState = "idle";
+  setStatus("Connection problem");
+}
 
-  sendButton.disabled = false;
+sendButton.disabled = false;
 }
 
 sendButton.addEventListener("click", () => {
@@ -891,19 +934,19 @@ messageInput.addEventListener("keydown", event => {
   }
 });
 
-/* ---------------- SPEECH OUTPUT ---------------- */
+/* ---------------- MALE VOICE SELECTION ---------------- */
 
 let selectedVoice = null;
 
 function chooseVoice() {
-  const voices = window.speechSynthesis?.getVoices?.() || [];
+  const voices = speechSynthesis.getVoices();
 
   const englishVoices = voices.filter(voice =>
     voice.lang.toLowerCase().startsWith("en")
   );
 
   const maleVoice = englishVoices.find(voice =>
-    /male|david|mark|daniel|george|james|alex|aaron|guy/i.test(voice.name)
+    /david|mark|daniel|george|james|alex|aaron|guy|fred|tom|oliver|arthur|male/i.test(voice.name)
   );
 
   selectedVoice = maleVoice || englishVoices[0] || voices[0] || null;
@@ -911,9 +954,10 @@ function chooseVoice() {
 
 if ("speechSynthesis" in window) {
   chooseVoice();
-
   speechSynthesis.onvoiceschanged = chooseVoice;
 }
+
+/* ---------------- SPEECH OUTPUT ---------------- */
 
 function speak(text) {
   if (!("speechSynthesis" in window)) {
@@ -927,13 +971,12 @@ function speak(text) {
   const utterance = new SpeechSynthesisUtterance(text);
 
   if (selectedVoice) {
-    utterance.voice =
-      selectedVoice;
+    utterance.voice = selectedVoice;
   }
 
   utterance.lang = selectedVoice?.lang || "en-IN";
-  utterance.rate = 0.96;
-  utterance.pitch = 0.88;
+  utterance.rate = 0.92;
+  utterance.pitch = 0.72;
   utterance.volume = 1;
 
   utterance.onstart = () => {
@@ -1091,12 +1134,20 @@ const exitFull =
 
 function enterFullScreen() {
   document.body.classList.add("fullscreenMode");
-  resizeAvatar();
+
+  requestAnimationFrame(() => {
+    resizeAvatar();
+    frameCamera();
+  });
 }
 
 function exitFullScreen() {
   document.body.classList.remove("fullscreenMode");
-  resizeAvatar();
+
+  requestAnimationFrame(() => {
+    resizeAvatar();
+    frameCamera();
+  });
 }
 
 fullscreenButton.addEventListener("click", enterFullScreen);
@@ -1135,3 +1186,5 @@ loadDefaultAvatar();
 </script>
 </body>
 </html>
+
+  
