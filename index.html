@@ -4,280 +4,124 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JYOTIRVANI | ALOK</title>
+<title>ALOK - Animation Lab</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
-  background: #080b14;
+  background: #080d18;
   color: white;
   font-family: Arial, sans-serif;
-  overflow: hidden;
 }
 
 header {
-  height: 58px;
-  padding: 0 18px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: #101827;
-  border-bottom: 1px solid #26344a;
+  padding: 17px;
+  text-align: center;
+  background: #111b2e;
+  border-bottom: 1px solid #263750;
 }
 
-.logo {
-  font-size: 19px;
-  font-weight: bold;
-  letter-spacing: 2px;
-  color: #8bd8ff;
+header h1 {
+  margin: 0;
+  font-size: 23px;
 }
 
-.subtitle {
-  font-size: 12px;
-  color: #aab8ca;
+header p {
+  margin: 6px 0 0;
+  color: #9eafc8;
+  font-size: 13px;
 }
 
-main {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  height: calc(100vh - 58px);
-}
-
-#stage {
+#viewer {
   position: relative;
-  min-width: 0;
+  width: 100%;
+  height: 53vh;
+  min-height: 330px;
+  background: radial-gradient(circle, #203653, #080d18 75%);
   overflow: hidden;
-  background: radial-gradient(
-    ellipse at 50% 40%,
-    #1b3450 0%,
-    #0b1424 48%,
-    #050912 100%
-  );
 }
 
-#avatarCanvas {
+canvas {
+  display: block;
   width: 100%;
   height: 100%;
-  display: block;
 }
 
 #status {
   position: absolute;
-  top: 14px;
-  left: 14px;
-  padding: 8px 12px;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #15243b;
+  padding: 9px 15px;
   border-radius: 20px;
-  background: #111d2dcc;
-  color: #9fdfff;
   font-size: 12px;
+  white-space: nowrap;
 }
 
-#progressWrap {
-  position: absolute;
-  left: 15%;
-  bottom: 20px;
-  width: 70%;
-  height: 5px;
-  background: #26344a;
-  border-radius: 10px;
-  overflow: hidden;
+.panel {
+  padding: 15px;
+  max-width: 700px;
+  margin: auto;
 }
 
-#progress {
-  width: 0%;
-  height: 100%;
-  background: #59c7ff;
-  transition: width .2s;
-}
-
-#exitFull {
-  display: none;
-  position: absolute;
-  top: 15px;
-  right: 15px;
-  z-index: 10;
-}
-
-#panel {
-  background: #0d1523;
-  border-left: 1px solid #26344a;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-
-.panelTitle {
-  padding: 16px;
-  font-size: 17px;
-  font-weight: bold;
-  border-bottom: 1px solid #26344a;
-}
-
-#messages {
-  flex: 1;
-  overflow-y: auto;
-  padding: 12px;
-}
-
-.message {
-  padding: 11px 13px;
-  border-radius: 12px;
-  margin-bottom: 10px;
-  font-size: 14px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-.user {
-  background: #17446a;
-  margin-left: 25px;
-}
-
-.bot {
-  background: #1a2638;
-  margin-right: 20px;
-}
-
-#chatControls {
-  padding: 12px;
-  border-top: 1px solid #26344a;
-}
-
-#messageInput {
+.upload {
   width: 100%;
-  min-height: 45px;
-  max-height: 100px;
-  resize: vertical;
-  padding: 12px;
+  padding: 15px;
+  border: 1px dashed #5d8fc8;
+  background: #13243b;
   color: white;
-  background: #172235;
-  border: 1px solid #34445e;
-  border-radius: 9px;
-  outline: none;
+  border-radius: 12px;
+  margin-bottom: 15px;
+}
+
+.section-title {
   font-size: 14px;
+  color: #91b8ed;
+  margin: 17px 0 10px;
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 9px;
 }
 
 button {
-  border: 1px solid #3b5876;
-  background: #172b43;
+  border: 1px solid #304968;
+  border-radius: 10px;
+  padding: 14px 8px;
+  background: #14243a;
   color: white;
-  border-radius: 8px;
-  padding: 10px 12px;
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
 }
 
 button:active {
-  background: #27618b;
+  background: #2862a5;
 }
 
-button.primary {
-  background: #087db5;
-  border-color: #159bd7;
+button.active {
+  background: #205a98;
+  border-color: #7cb8ff;
 }
 
-button:disabled {
-  opacity: .5;
-  cursor: not-allowed;
+.reset {
+  width: 100%;
+  margin-top: 12px;
+  background: #57303a;
+  border-color: #a75a69;
 }
 
-.controlRow {
-  display: flex;
-  gap: 7px;
-  margin-top: 8px;
-  flex-wrap: wrap;
-}
-
-.controlRow button {
-  flex: 1;
-}
-
-.section {
-  padding: 12px;
-  border-top: 1px solid #26344a;
-}
-
-.sectionTitle {
-  color: #8bd8ff;
+.note {
+  color: #9eafc8;
   font-size: 12px;
-  margin-bottom: 8px;
-  letter-spacing: 1px;
-}
-
-.gestureGrid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 7px;
-}
-
-.gestureGrid button {
-  min-width: 0;
-}
-
-#fileInput {
-  display: none;
-}
-
-#micButton.active {
-  background: #a52e48;
-  border-color: #e45d78;
-}
-
-#fullscreenButton {
-  background: #175b80;
-}
-
-body.fullscreenMode header,
-body.fullscreenMode #panel {
-  display: none;
-}
-
-body.fullscreenMode main {
-  display: block;
-  height: 100vh;
-}
-
-body.fullscreenMode #stage {
-  height: 100vh;
-  width: 100vw;
-}
-
-body.fullscreenMode #exitFull {
-  display: block;
-}
-
-@media(max-width: 760px) {
-  body {
-    overflow: auto;
-  }
-
-  main {
-    display: flex;
-    flex-direction: column;
-    height: calc(100dvh - 58px);
-  }
-
-  #stage {
-    flex: 1;
-    min-height: 250px;
-  }
-
-  #panel {
-    height: 44%;
-    min-height: 260px;
-    border-left: none;
-    border-top: 1px solid #26344a;
-  }
-
-  body.fullscreenMode main {
-    height: 100dvh;
-  }
-
-  body.fullscreenMode #stage {
-    height: 100dvh;
-  }
+  line-height: 1.6;
+  margin-top: 16px;
 }
 </style>
 
@@ -286,7 +130,7 @@ body.fullscreenMode #exitFull {
   "imports": {
     "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-    "@pixiv/three-vrm": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.0.0/lib/three-vrm.module.js"
+    "@pixiv/three-vrm": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.0.0/lib/three-vrm.module.min.js"
   }
 }
 </script>
@@ -295,896 +139,451 @@ body.fullscreenMode #exitFull {
 <body>
 
 <header>
-  <div>
-    <div class="logo">JYOTIRVANI</div>
-    <div class="subtitle">Your AI companion</div>
-  </div>
-  <div class="subtitle">Character: ALOK</div>
+  <h1>ALOK ANIMATION LAB</h1>
+  <p>VRM Character • Joint Movement • Gesture Testing</p>
 </header>
 
-<main>
-  <section id="stage">
-    <canvas id="avatarCanvas"></canvas>
-    <div id="status">Loading avatar...</div>
-    <button id="exitFull">Exit Full Screen</button>
-    <div id="progressWrap">
-      <div id="progress"></div>
-    </div>
-  </section>
+<div id="viewer">
+  <div id="status">Upload a VRM character</div>
+</div>
 
-  <section id="panel">
-    <div class="panelTitle">Chat with Alok</div>
+<div class="panel">
 
-    <div id="messages">
-      <div class="message bot">
-        Namaste! I am Alok, your AI companion from Jyotirvani.
-        How can I help you today?
-      </div>
-    </div>
+  <input
+    type="file"
+    id="vrmUpload"
+    accept=".vrm"
+    class="upload"
+  >
 
-    <div id="chatControls">
-      <textarea id="messageInput" placeholder="Type your message..."></textarea>
+  <div class="section-title">CHARACTER ACTIONS</div>
 
-      <div class="controlRow">
-        <button class="primary" id="sendButton">Send</button>
-        <button id="micButton">🎤 Voice</button>
-      </div>
-    </div>
+  <div class="buttons">
+    <button data-action="namaste">🙏 Namaste</button>
+    <button data-action="thinking">🤔 Thinking</button>
+    <button data-action="wave">👋 Wave</button>
+    <button data-action="explain">🗣 Explain</button>
+    <button data-action="thumb">👍 Thumbs Up</button>
+    <button data-action="dance">💃 Dance</button>
+    <button data-action="leftbend">Left Elbow Test</button>
+    <button data-action="rightbend">Right Elbow Test</button>
+  </div>
 
-    <div class="section">
-      <div class="sectionTitle">AVATAR ACTIONS</div>
+  <button class="reset" data-action="idle">
+    RESET / T-POSE
+  </button>
 
-      <div class="gestureGrid">
-        <button data-gesture="namaste">🙏 Namaste</button>
-        <button data-gesture="wave">👋 Wave</button>
-        <button data-gesture="thinking">🤔 Thinking</button>
-        <button data-gesture="explain">🗣 Explain</button>
-        <button data-gesture="thumb">👍 Thumbs Up</button>
-        <button data-gesture="dance">💃 Dance</button>
-      </div>
+  <div class="note">
+    Upload your VRM model first. Select an action to test the
+    character's shoulders, elbows and hands. The two elbow
+    test buttons isolate each arm so you can inspect its movement.
+  </div>
 
-      <div class="controlRow">
-        <button id="turnButton">Turn 360°</button>
-        <button id="fullscreenButton">⛶ Full Screen</button>
-      </div>
-
-      <div class="controlRow">
-        <button id="uploadButton">Upload VRM</button>
-        <input id="fileInput" type="file" accept=".vrm">
-      </div>
-    </div>
-  </section>
-</main>
+</div>
 
 <script type="module">
+
 import * as THREE from "three";
+
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { VRMLoaderPlugin, VRMUtils } from "@pixiv/three-vrm";
 
-/* ---------------- DOM ELEMENTS ---------------- */
+import {
+  VRMLoaderPlugin,
+  VRMUtils
+} from "@pixiv/three-vrm";
 
-const stage = document.getElementById("stage");
-const canvas = document.getElementById("avatarCanvas");
-const statusText = document.getElementById("status");
-const progressBar = document.getElementById("progress");
-const messages = document.getElementById("messages");
-const messageInput = document.getElementById("messageInput");
-const sendButton = document.getElementById("sendButton");
-const micButton = document.getElementById("micButton");
-const fileInput = document.getElementById("fileInput");
+/* ==================================
+   SCENE
+================================== */
 
-/* ---------------- THREE.JS SETUP ---------------- */
+const viewer = document.getElementById("viewer");
+const status = document.getElementById("status");
 
 const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x101b2d);
 
-const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
-camera.position.set(0, 1.35, 3.5);
+const camera = new THREE.PerspectiveCamera(
+  30,
+  viewer.clientWidth / viewer.clientHeight,
+  0.1,
+  100
+);
+
+camera.position.set(0, 1.35, 4.5);
 
 const renderer = new THREE.WebGLRenderer({
-  canvas,
-  alpha: true,
-  antialias: true
+  antialias: true,
+  alpha: false
 });
 
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(viewer.clientWidth, viewer.clientHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0x34445c, 2));
+viewer.appendChild(renderer.domElement);
 
-const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
-keyLight.position.set(1, 3, 4);
-scene.add(keyLight);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x65738b, 2));
 
-const fillLight = new THREE.DirectionalLight(0x65bfff, 1.1);
-fillLight.position.set(-3, 2, -2);
-scene.add(fillLight);
+const light = new THREE.DirectionalLight(0xffffff, 2);
+light.position.set(2, 4, 5);
+scene.add(light);
 
 const clock = new THREE.Clock();
 
 let currentVRM = null;
+let humanoid = null;
 
-/* ---------------- AVATAR VARIABLES ---------------- */
+/* ==================================
+   VRM UPLOAD
+================================== */
 
-let action = "idle";
-let actionStarted = 0;
-let gestureEndTime = 0;
-let avatarState = "idle";
+const loader = new GLTFLoader();
 
-let bones = {};
-let baseQuaternions = {};
-let targetPose = {};
+loader.register(parser => new VRMLoaderPlugin(parser));
 
-let speakingPhase = 0;
-let blinkTimer = 2;
-let blinkAmount = 0;
+document.getElementById("vrmUpload").addEventListener(
+  "change",
+  async event => {
 
-let turnActive = false;
-let turnStart = 0;
-let initialYaw = 0;
+    const file = event.target.files[0];
 
-let cameraFramed = false;
+    if (!file) return;
 
-const boneNames = [
-  "hips", "spine", "chest", "upperChest",
-  "neck", "head",
-  "leftShoulder", "rightShoulder",
-  "leftUpperArm", "rightUpperArm",
-  "leftLowerArm", "rightLowerArm",
-  "leftHand", "rightHand",
+    status.textContent = "Loading VRM...";
 
-  "leftThumbMetacarpal", "leftThumbProximal", "leftThumbDistal",
-  "leftIndexProximal", "leftIndexIntermediate", "leftIndexDistal",
-  "leftMiddleProximal", "leftMiddleIntermediate", "leftMiddleDistal",
-  "leftRingProximal", "leftRingIntermediate", "leftRingDistal",
-  "leftLittleProximal", "leftLittleIntermediate", "leftLittleDistal",
+    try {
 
-  "rightThumbMetacarpal", "rightThumbProximal", "rightThumbDistal",
-  "rightIndexProximal", "rightIndexIntermediate", "rightIndexDistal",
-  "rightMiddleProximal", "rightMiddleIntermediate", "rightMiddleDistal",
-  "rightRingProximal", "rightRingIntermediate", "rightRingDistal",
-  "rightLittleProximal", "rightLittleIntermediate", "rightLittleDistal"
-];
+      const buffer = await file.arrayBuffer();
 
-function setStatus(text) {
-  statusText.textContent = text;
-}
+      const gltf = await new Promise((resolve, reject) => {
+        loader.parse(buffer, "", resolve, reject);
+      });
 
-function setProgress(value) {
-  progressBar.style.width = value + "%";
-}
+      if (currentVRM) {
+        scene.remove(currentVRM.scene);
+        VRMUtils.deepDispose(currentVRM.scene);
+      }
 
-/* ---------------- RESIZE ---------------- */
+      currentVRM = gltf.userData.vrm;
 
-function resizeAvatar() {
-  const width = Math.max(1, stage.clientWidth);
-  const height = Math.max(1, stage.clientHeight);
+      if (!currentVRM) {
+        throw new Error("This file does not contain a VRM model.");
+      }
 
-  camera.aspect = width / height;
-  camera.updateProjectionMatrix();
+      VRMUtils.rotateVRM0(currentVRM);
 
-  renderer.setSize(width, height, false);
+      scene.add(currentVRM.scene);
 
-  if (currentVRM && cameraFramed) {
-    frameCamera();
-  }
-}
+      humanoid = currentVRM.humanoid;
 
-window.addEventListener("resize", resizeAvatar);
+      initializeBones();
+      frameCharacter();
 
-if ("ResizeObserver" in window) {
-  new ResizeObserver(resizeAvatar).observe(stage);
-}
+      status.textContent = "Character loaded successfully";
 
-resizeAvatar();
+    } catch (error) {
 
-/* ---------------- BONE SETUP ---------------- */
+      console.error(error);
+      status.textContent = "VRM loading failed: " + error.message;
 
-function getBone(name) {
-  try {
-    return currentVRM?.humanoid?.getNormalizedBoneNode(name) || null;
-  } catch {
-    return null;
-  }
-}
-
-function prepareBones() {
-  bones = {};
-  baseQuaternions = {};
-
-  for (const name of boneNames) {
-    const bone = getBone(name);
-
-    if (bone) {
-      bones[name] = bone;
-      baseQuaternions[name] = bone.quaternion.clone();
     }
   }
-}
+);
 
-function setBoneTarget(name, x = 0, y = 0, z = 0) {
-  if (!bones[name]) return;
+/* ==================================
+   CAMERA FRAMING
+================================== */
 
-  targetPose[name] = new THREE.Quaternion().setFromEuler(
-    new THREE.Euler(x, y, z, "XYZ")
-  );
-}
+function frameCharacter() {
 
-function resetPose() {
-  targetPose = {};
-
-  for (const name of Object.keys(bones)) {
-    targetPose[name] = new THREE.Quaternion();
-  }
-
-  // Relaxed resting arm position.
-  setBoneTarget("leftUpperArm", 0, 0, -0.65);
-  setBoneTarget("rightUpperArm", 0, 0, 0.65);
-
-  // Slight natural bend at both elbows.
-  setBoneTarget("leftLowerArm", -0.12, 0, 0);
-  setBoneTarget("rightLowerArm", -0.12, 0, 0);
-}
-
-function applyPose(blend = 0.12) {
-  for (const name of Object.keys(bones)) {
-    const bone = bones[name];
-    const base = baseQuaternions[name];
-    const offset = targetPose[name];
-
-    if (!bone || !base || !offset) continue;
-
-    const target = base.clone().multiply(offset);
-    bone.quaternion.slerp(target, blend);
-  }
-}
-
-/* ---------------- GESTURES ---------------- */
-
-function setGesture(name, duration = 3500) {
-  if (!currentVRM) return;
-
-  resetPose();
-
-  action = name;
-  actionStarted = clock.elapsedTime;
-  gestureEndTime = actionStarted + duration;
-
-  if (name === "namaste") {
-    // Raise both upper arms.
-    setBoneTarget("leftUpperArm", 0, 0, -1.05);
-    setBoneTarget("rightUpperArm", 0, 0, 1.05);
-
-    // Bend both elbows inward.
-    setBoneTarget("leftLowerArm", -1.05, 0, 0);
-    setBoneTarget("rightLowerArm", -1.05, 0, 0);
-
-    // Turn wrists inward.
-    setBoneTarget("leftHand", 0, 0, -0.35);
-    setBoneTarget("rightHand", 0, 0, 0.35);
-
-    setBoneTarget("head", 0.12, 0, 0);
-  }
-
-  else if (name === "wave") {
-    setBoneTarget("rightUpperArm", 0, 0, 1.15);
-    setBoneTarget("rightLowerArm", -1.0, 0, 0.1);
-    setBoneTarget("rightHand", 0, 0, 0.25);
-
-    setBoneTarget("leftUpperArm", 0, 0, -0.55);
-    setBoneTarget("leftLowerArm", -0.2, 0, 0);
-  }
-
-  else if (name === "thinking") {
-    setBoneTarget("rightUpperArm", 0, 0, 1.0);
-    setBoneTarget("rightLowerArm", -1.15, 0, 0.2);
-    setBoneTarget("rightHand", -0.2, 0, 0.15);
-
-    setBoneTarget("head", 0.12, 0, 0.12);
-    setBoneTarget("spine", 0.04, 0, 0);
-  }
-
-  else if (name === "explain") {
-    setBoneTarget("leftUpperArm", 0, 0, -0.85);
-    setBoneTarget("rightUpperArm", 0, 0, 0.85);
-
-    setBoneTarget("leftLowerArm", -0.55, 0, 0);
-    setBoneTarget("rightLowerArm", -0.55, 0, 0);
-
-    setBoneTarget("leftHand", 0, 0, -0.3);
-    setBoneTarget("rightHand", 0, 0, 0.3);
-  }
-
-  else if (name === "thumb") {
-    setBoneTarget("rightUpperArm", 0, 0, 0.8);
-    setBoneTarget("rightLowerArm", -0.95, 0, 0);
-    setBoneTarget("rightHand", 0, 0, 0.15);
-
-    setBoneTarget("rightThumbMetacarpal", 0, 0, -0.45);
-    setBoneTarget("rightThumbProximal", 0, 0, -0.7);
-    setBoneTarget("rightThumbDistal", 0, 0, -0.4);
-
-    setBoneTarget("rightIndexProximal", 0, 0, 0.6);
-    setBoneTarget("rightIndexIntermediate", 0, 0, 0.5);
-    setBoneTarget("rightMiddleProximal", 0, 0, 0.6);
-    setBoneTarget("rightMiddleIntermediate", 0, 0, 0.5);
-    setBoneTarget("rightRingProximal", 0, 0, 0.6);
-    setBoneTarget("rightRingIntermediate", 0, 0, 0.5);
-    setBoneTarget("rightLittleProximal", 0, 0, 0.6);
-    setBoneTarget("rightLittleIntermediate", 0, 0, 0.5);
-  }
-
-  else if (name === "dance") {
-    setBoneTarget("leftUpperArm", 0, 0, -1.0);
-    setBoneTarget("rightUpperArm", 0, 0, 1.0);
-
-    setBoneTarget("leftLowerArm", -0.65, 0, 0);
-    setBoneTarget("rightLowerArm", -0.65, 0, 0);
-
-    setBoneTarget("leftHand", 0, 0, -0.25);
-    setBoneTarget("rightHand", 0, 0, 0.25);
-
-    setBoneTarget("spine", 0.15, 0, 0);
-  }
-}
-
-/* ---------------- GESTURE ANIMATION ---------------- */
-
-function updateGestures() {
-  if (!currentVRM) return;
-
-  const now = clock.elapsedTime;
-  const elapsed = now - actionStarted;
-
-  if (action !== "idle" && now >= gestureEndTime) {
-    action = "idle";
-    resetPose();
-  }
-
-  // Wave: move the wrist gently from side to side.
-  if (action === "wave") {
-    const wristWave = Math.sin(elapsed * 7) * 0.3;
-    setBoneTarget("rightHand", 0, wristWave, 0.25);
-  }
-
-  // Dance: add gentle body and wrist movement.
-  if (action === "dance") {
-    const sway = Math.sin(elapsed * 4);
-
-    setBoneTarget("spine", 0.15, sway * 0.12, sway * 0.08);
-    setBoneTarget("leftHand", 0, sway * 0.2, -0.25);
-    setBoneTarget("rightHand", 0, -sway * 0.2, 0.25);
-
-    setBoneTarget("leftLowerArm", -0.65 + sway * 0.12, 0, 0);
-    setBoneTarget("rightLowerArm", -0.65 - sway * 0.12, 0, 0);
-  }
-
-  // Speaking: small natural head and body movements.
-  if (avatarState === "speaking" && action === "idle") {
-    const movement = Math.sin(now * 3) * 0.035;
-
-    setBoneTarget("head", movement, 0, 0);
-    setBoneTarget("spine", Math.sin(now * 2) * 0.015, 0, 0);
-  }
-
-  // Idle: gentle head movement.
-  if (action === "idle" && avatarState !== "speaking") {
-    const movement = Math.sin(now * 1.2) * 0.025;
-    setBoneTarget("head", movement, 0, 0);
-  }
-
-  applyPose(0.12);
-}
-
-/* ---------------- EXPRESSIONS AND BLINKING ---------------- */
-
-function updateExpressions(delta) {
-  if (!currentVRM?.expressionManager) return;
-
-  const manager = currentVRM.expressionManager;
-
-  blinkTimer -= delta;
-
-  if (blinkTimer <= 0) {
-    blinkAmount = 1;
-    blinkTimer = 2.5 + Math.random() * 3;
-  }
-
-  if (blinkAmount > 0) {
-    blinkAmount = Math.max(0, blinkAmount - delta * 7);
-  }
-
-  try {
-    manager.setValue("blink", blinkAmount);
-
-    if (avatarState === "speaking") {
-      speakingPhase += delta * 10;
-
-      const mouth = Math.abs(Math.sin(speakingPhase)) * 0.65;
-
-      manager.setValue("aa", mouth);
-      manager.setValue("ih", mouth * 0.25);
-      manager.setValue("ou", mouth * 0.15);
-    } else {
-      manager.setValue("aa", 0);
-      manager.setValue("ih", 0);
-      manager.setValue("ou", 0);
-    }
-  } catch (error) {
-    console.warn("Expression update:", error);
-  }
-}
-
-/* ---------------- CAMERA FRAMING ---------------- */
-
-function frameCamera() {
   if (!currentVRM) return;
 
   const box = new THREE.Box3().setFromObject(currentVRM.scene);
 
-  if (box.isEmpty()) return;
-
-  const size = box.getSize(new THREE.Vector3());
   const center = box.getCenter(new THREE.Vector3());
+  const size = box.getSize(new THREE.Vector3());
 
   const height = Math.max(size.y, 1);
 
-  // Increase distance in fullscreen so the character appears smaller.
-  const fullscreen = document.body.classList.contains("fullscreenMode");
-  const distance = height * (fullscreen ? 2.05 : 1.65);
-
   camera.position.set(
     center.x,
-    center.y + height * 0.04,
-    center.z + distance
+    center.y + height * 0.05,
+    center.z + height * 2.3
   );
 
-  camera.lookAt(center);
-
-  cameraFramed = true;
+  camera.lookAt(
+    center.x,
+    center.y,
+    center.z
+  );
 }
 
-/* ---------------- VRM LOADING ---------------- */
+/* ==================================
+   BONE SYSTEM
+================================== */
 
-const loader = new GLTFLoader();
-loader.register(parser => new VRMLoaderPlugin(parser));
+const names = [
+  "hips",
+  "spine",
+  "chest",
+  "neck",
+  "head",
+  "leftShoulder",
+  "rightShoulder",
+  "leftUpperArm",
+  "rightUpperArm",
+  "leftLowerArm",
+  "rightLowerArm",
+  "leftHand",
+  "rightHand"
+];
 
-async function loadVRMFromArrayBuffer(arrayBuffer) {
-  setStatus("Loading character...");
-  setProgress(10);
+const bones = {};
+const rest = {};
+const targets = {};
 
-  return new Promise((resolve, reject) => {
-    loader.parse(
-      arrayBuffer,
-      "",
-      gltf => {
-        try {
-          if (currentVRM) {
-            scene.remove(currentVRM.scene);
-            VRMUtils.deepDispose(currentVRM.scene);
-          }
+function initializeBones() {
 
-          currentVRM = gltf.userData.vrm;
+  names.forEach(name => {
 
-          if (!currentVRM) {
-            throw new Error("This file does not contain a supported VRM avatar.");
-          }
+    const bone = humanoid.getNormalizedBoneNode(name);
 
-          VRMUtils.rotateVRM0(currentVRM);
+    if (!bone) {
+      console.warn("Missing VRM bone:", name);
+      return;
+    }
 
-          scene.add(currentVRM.scene);
+    bones[name] = bone;
 
-          prepareBones();
-          resetPose();
+    rest[name] = bone.quaternion.clone();
 
-          currentVRM.scene.rotation.y = Math.PI;
+    targets[name] = bone.quaternion.clone();
 
-          setProgress(100);
-          setStatus("ALOK is ready");
-
-          cameraFramed = false;
-          setTimeout(frameCamera, 150);
-
-          resolve(currentVRM);
-        } catch (error) {
-          reject(error);
-        }
-      },
-      error => reject(error)
-    );
   });
+
+  console.log("VRM bones:", bones);
 }
 
-async function loadDefaultAvatar() {
-  try {
-    setStatus("Loading Alok...");
+/* ==================================
+   ROTATION HELPERS
+================================== */
 
-    const response = await fetch("/avatar.vrm");
+function makeRotation(x, y, z) {
 
-    if (!response.ok) {
-      throw new Error("Could not find /avatar.vrm");
+  return new THREE.Quaternion().setFromEuler(
+    new THREE.Euler(x, y, z, "XYZ")
+  );
+
+}
+
+function pose(name, x, y, z) {
+
+  if (!bones[name]) return;
+
+  targets[name] = rest[name].clone().multiply(
+    makeRotation(x, y, z)
+  );
+
+}
+
+function resetTargets() {
+
+  names.forEach(name => {
+
+    if (rest[name]) {
+      targets[name] = rest[name].clone();
     }
 
-    const buffer = await response.arrayBuffer();
+  });
 
-    await loadVRMFromArrayBuffer(buffer);
-  } catch (error) {
-    console.error(error);
-    setStatus("Upload your VRM model");
-  }
 }
 
-/* ---------------- FILE UPLOAD ---------------- */
+/* ==================================
+   ANIMATION ACTIONS
+================================== */
 
-document.getElementById("uploadButton").addEventListener("click", () => {
-  fileInput.click();
-});
+function action(name) {
 
-fileInput.addEventListener("change", async event => {
-  const file = event.target.files?.[0];
-
-  if (!file) return;
-
-  try {
-    const buffer = await file.arrayBuffer();
-    await loadVRMFromArrayBuffer(buffer);
-  } catch (error) {
-    console.error(error);
-    setStatus("VRM upload failed");
-    alert("Could not load this VRM file. Please check that it is a valid VRM model.");
-  }
-
-  fileInput.value = "";
-});
-
-/* ---------------- CHAT ---------------- */
-
-function addMessage(text, type) {
-  const div = document.createElement("div");
-
-  div.className = "message " + type;
-  div.textContent = text;
-
-  messages.appendChild(div);
-  messages.scrollTop = messages.scrollHeight;
-}
-
-function detectGesture(text) {
-  const lower = text.toLowerCase();
-
-  if (lower.includes("namaste") || lower.includes("greet")) {
-    setGesture("namaste");
-  } else if (lower.includes("wave") || lower.includes("hello")) {
-    setGesture("wave");
-  } else if (lower.includes("think") || lower.includes("consider")) {
-    setGesture("thinking");
-  } else if (lower.includes("explain") || lower.includes("understand")) {
-    setGesture("explain");
-  } else if (lower.includes("thank") || lower.includes("good job")) {
-    setGesture("thumb");
-  }
-}
-
-async function sendMessage(text) {
-  text = text.trim();
-
-  if (!text) return;
-
-  addMessage(text, "user");
-
-  messageInput.value = "";
-  sendButton.disabled = true;
-
-  avatarState = "listening";
-  setStatus("Alok is thinking...");
-
-  detectGesture(text);
-
-  try {
-    const response = await fetch("/api/chat", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ message: text })
-    });
-
-    if (!response.ok) {
-      throw new Error("Chat server returned " + response.status);
-    }
-
-    
-const data = await response.json();
-
-const reply = data.reply || data.response || data.text;
-
-if (!reply) {
-  throw new Error("The server returned an empty reply.");
-}
-
-addMessage(reply, "bot");
-
-avatarState = "speaking";
-setStatus("Alok is speaking...");
-
-speak(reply);
-
-} catch (error) {
-  console.error(error);
-
-  addMessage(
-    "I am having trouble connecting right now. Please try again.",
-    "bot"
-  );
-
-  avatarState = "idle";
-  setStatus("Connection problem");
-}
-
-sendButton.disabled = false;
-}
-
-sendButton.addEventListener("click", () => {
-  sendMessage(messageInput.value);
-});
-
-messageInput.addEventListener("keydown", event => {
-  if (event.key === "Enter" && !event.shiftKey) {
-    event.preventDefault();
-    sendMessage(messageInput.value);
-  }
-});
-
-/* ---------------- MALE VOICE SELECTION ---------------- */
-
-let selectedVoice = null;
-
-function chooseVoice() {
-  const voices = speechSynthesis.getVoices();
-
-  const englishVoices = voices.filter(voice =>
-    voice.lang.toLowerCase().startsWith("en")
-  );
-
-  const maleVoice = englishVoices.find(voice =>
-    /david|mark|daniel|george|james|alex|aaron|guy|fred|tom|oliver|arthur|male/i.test(voice.name)
-  );
-
-  selectedVoice = maleVoice || englishVoices[0] || voices[0] || null;
-}
-
-if ("speechSynthesis" in window) {
-  chooseVoice();
-  speechSynthesis.onvoiceschanged = chooseVoice;
-}
-
-/* ---------------- SPEECH OUTPUT ---------------- */
-
-function speak(text) {
-  if (!("speechSynthesis" in window)) {
-    avatarState = "idle";
-    setStatus("Speech output unavailable");
+  if (!currentVRM) {
+    status.textContent = "Upload a VRM first";
     return;
   }
 
-  speechSynthesis.cancel();
+  resetTargets();
 
-  const utterance = new SpeechSynthesisUtterance(text);
+  switch (name) {
 
-  if (selectedVoice) {
-    utterance.voice = selectedVoice;
+    case "namaste":
+
+      pose("leftUpperArm", 0, 0, -1.0);
+      pose("rightUpperArm", 0, 0, 1.0);
+
+      pose("leftLowerArm", 0, 0, -1.25);
+      pose("rightLowerArm", 0, 0, 1.25);
+
+      pose("leftHand", 0, 0, -0.15);
+      pose("rightHand", 0, 0, 0.15);
+
+      pose("head", 0.18, 0, 0);
+
+      break;
+
+    case "thinking":
+
+      pose("rightUpperArm", 0, 0, 1.3);
+      pose("rightLowerArm", 0, 0, -1.7);
+      pose("rightHand", 0, 0, 0.3);
+
+      pose("head", 0.1, 0.15, 0);
+
+      break;
+
+    case "wave":
+
+      pose("rightUpperArm", 0, 0, 2.3);
+      pose("rightLowerArm", 0, 0, -1.0);
+      pose("rightHand", 0, 0, 0.3);
+
+      break;
+
+    case "explain":
+
+      pose("leftUpperArm", 0, 0, -1.0);
+      pose("rightUpperArm", 0, 0, 1.0);
+
+      pose("leftLowerArm", 0, 0, -0.7);
+      pose("rightLowerArm", 0, 0, -0.7);
+
+      break;
+
+    case "thumb":
+
+      pose("rightUpperArm", 0, 0, 1.2);
+      pose("rightLowerArm", 0, 0, -1.0);
+      pose("rightHand", 0, 0, 0.5);
+
+      break;
+
+    case "dance":
+
+      pose("leftUpperArm", 0, 0, -1.8);
+      pose("rightUpperArm", 0, 0, 1.8);
+
+      pose("leftLowerArm", 0, 0, -0.8);
+      pose("rightLowerArm", 0, 0, -0.8);
+
+      pose("chest", 0, 0, 0.15);
+
+      break;
+
+    case "leftbend":
+
+      pose("leftUpperArm", 0, 0, -0.8);
+      pose("leftLowerArm", 0, 0, -1.6);
+
+      break;
+
+    case "rightbend":
+
+      pose("rightUpperArm", 0, 0, 0.8);
+      pose("rightLowerArm", 0, 0, -1.6);
+
+      break;
+
+    case "idle":
+    default:
+
+      break;
+
   }
 
-  utterance.lang = selectedVoice?.lang || "en-IN";
-  utterance.rate = 0.92;
-  utterance.pitch = 0.72;
-  utterance.volume = 1;
-
-  utterance.onstart = () => {
-    avatarState = "speaking";
-    setStatus("Alok is speaking...");
-  };
-
-  utterance.onend = () => {
-    avatarState = "idle";
-    setStatus("Alok is ready");
-  };
-
-  utterance.onerror = () => {
-    avatarState = "idle";
-    setStatus("Speech output error");
-  };
-
-  speechSynthesis.speak(utterance);
+  status.textContent = "Animation: " + name;
 }
 
-/* ---------------- SPEECH INPUT ---------------- */
+/* ==================================
+   SMOOTH BONE MOVEMENT
+================================== */
 
-const SpeechRecognition =
-  window.SpeechRecognition ||
-  window.webkitSpeechRecognition;
+function animateBones() {
 
-let recognition = null;
-let listening = false;
-
-if (SpeechRecognition) {
-  recognition = new SpeechRecognition();
-
-  recognition.lang = "en-IN";
-  recognition.continuous = true;
-  recognition.interimResults = false;
-
-  recognition.onresult = event => {
-    const result = event.results[event.results.length - 1];
-
-    if (!result.isFinal) return;
-
-    const spokenText = result[0].transcript.trim();
-
-    if (spokenText) {
-      sendMessage(spokenText);
-    }
-  };
-
-  recognition.onerror = event => {
-    console.warn("Speech recognition:", event.error);
-
-    if (
-      event.error === "not-allowed" ||
-      event.error === "service-not-allowed"
-    ) {
-      stopListening();
-      setStatus("Microphone permission required");
-    }
-  };
-
-  recognition.onend = () => {
-    if (listening) {
-      try {
-        recognition.start();
-      } catch (error) {
-        console.warn(error);
-      }
-    } else {
-      micButton.classList.remove("active");
-    }
-  };
-}
-
-function startListening() {
-  if (!recognition) {
-    alert("Speech recognition is not supported in this browser.");
-    return;
-  }
-
-  listening = true;
-  micButton.classList.add("active");
-  avatarState = "listening";
-  setStatus("Listening...");
-
-  try {
-    recognition.start();
-  } catch (error) {
-    console.warn(error);
-  }
-}
-
-function stopListening() {
-  listening = false;
-  micButton.classList.remove("active");
-
-  if (recognition) {
-    recognition.stop();
-  }
-
-  if (avatarState === "listening") {
-    avatarState = "idle";
-  }
-
-  setStatus("Alok is ready");
-}
-
-micButton.addEventListener("click", () => {
-  if (listening) {
-    stopListening();
-  } else {
-    startListening();
-  }
-});
-
-/* ---------------- GESTURE BUTTONS ---------------- */
-
-document.querySelectorAll("[data-gesture]").forEach(button => {
-  button.addEventListener("click", () => {
-    setGesture(button.dataset.gesture);
-  });
-});
-
-/* ---------------- 360 DEGREE TURN ---------------- */
-
-document.getElementById("turnButton").addEventListener("click", () => {
   if (!currentVRM) return;
 
-  turnActive = true;
-  turnStart = clock.elapsedTime;
-  initialYaw = currentVRM.scene.rotation.y;
+  names.forEach(name => {
+
+    const bone = bones[name];
+    const target = targets[name];
+
+    if (!bone || !target) return;
+
+    bone.quaternion.slerp(target, 0.10);
+
+  });
+
+}
+
+/* ==================================
+   BUTTONS
+================================== */
+
+document.querySelectorAll("[data-action]").forEach(button => {
+
+  button.addEventListener("click", () => {
+
+    document.querySelectorAll("[data-action]").forEach(b => {
+      b.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    action(button.dataset.action);
+
+  });
+
 });
 
-function updateTurn() {
-  if (!turnActive || !currentVRM) return;
+/* ==================================
+   RESIZE
+================================== */
 
-  const elapsed = clock.elapsedTime - turnStart;
-  const duration = 3.5;
-  const progress = Math.min(elapsed / duration, 1);
+function resize() {
 
-  currentVRM.scene.rotation.y =
-    initialYaw + progress * Math.PI * 2;
+  const width = viewer.clientWidth;
+  const height = viewer.clientHeight;
 
-  if (progress >= 1) {
-    turnActive = false;
-  }
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
+
+  renderer.setSize(width, height);
+
 }
 
-/* ---------------- FULL SCREEN ---------------- */
+new ResizeObserver(resize).observe(viewer);
 
-const fullscreenButton =
-  document.getElementById("fullscreenButton");
-
-const exitFull =
-  document.getElementById("exitFull");
-
-function enterFullScreen() {
-  document.body.classList.add("fullscreenMode");
-
-  requestAnimationFrame(() => {
-    resizeAvatar();
-    frameCamera();
-  });
-}
-
-function exitFullScreen() {
-  document.body.classList.remove("fullscreenMode");
-
-  requestAnimationFrame(() => {
-    resizeAvatar();
-    frameCamera();
-  });
-}
-
-fullscreenButton.addEventListener("click", enterFullScreen);
-exitFull.addEventListener("click", exitFullScreen);
-
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape") {
-    exitFullScreen();
-  }
-});
-
-/* ---------------- ANIMATION LOOP ---------------- */
+/* ==================================
+   MAIN LOOP
+================================== */
 
 function animate() {
+
   requestAnimationFrame(animate);
 
-  const delta = Math.min(clock.getDelta(), 0.05);
+  const delta = clock.getDelta();
 
   if (currentVRM) {
-    updateGestures();
-    updateExpressions(delta);
-    updateTurn();
+
+    animateBones();
+
     currentVRM.update(delta);
+
   }
 
   renderer.render(scene, camera);
+
 }
 
 animate();
 
-/* ---------------- STARTUP ---------------- */
-
-setStatus("Starting JYOTIRVANI...");
-loadDefaultAvatar();
-
 </script>
+
 </body>
 </html>
-
-  
