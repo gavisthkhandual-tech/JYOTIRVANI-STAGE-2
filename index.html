@@ -4,831 +4,549 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ALOK Animation Studio</title>
+<title>ALOK - VRM Animation Studio</title>
 
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#080d18;color:white;font-family:Arial,sans-serif}
-header{padding:16px;text-align:center;background:#142239}
-header h2{margin:0;font-size:22px}
-header p{color:#a9bad1;font-size:12px;margin:6px 0 0}
-#viewer{height:55vh;min-height:340px;position:relative;background:#101b2d}
-canvas{display:block;width:100%;height:100%}
-#status{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:#172b46;padding:9px 15px;border-radius:20px;font-size:12px;white-space:nowrap}
-.panel{padding:15px;max-width:700px;margin:auto}
-#upload{width:100%;padding:14px;background:#14243a;color:white;border:1px dashed #6b94c4;border-radius:10px}
-h3{font-size:13px;color:#8ebaff;margin:20px 0 10px}
-.buttons{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
-button{padding:15px 8px;background:#172a43;border:1px solid #355273;color:white;border-radius:10px;font-size:14px}
-button.active{background:#245e9c;border-color:#8ac4ff}
-#reset{width:100%;margin-top:12px;background:#57323b}
-small{display:block;color:#aabbd2;line-height:1.6;margin-top:15px}
-</style>
-
-<script type="importmap">
-{
-  "imports":{
-    "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-    "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-    "@pixiv/three-vrm":"https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.0.0/lib/three-vrm.module.min.js"
-  }
+* {
+  box-sizing: border-box;
 }
-</script>
+
+body {
+  margin: 0;
+  background: #080d18;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  padding: 17px;
+  text-align: center;
+  background: #101b30;
+  border-bottom: 1px solid #263b5d;
+}
+
+header h1 {
+  margin: 0;
+  color: #69c7ff;
+  letter-spacing: 3px;
+}
+
+header p {
+  margin: 7px 0 0;
+  color: #9eacc2;
+  font-size: 13px;
+}
+
+main {
+  max-width: 900px;
+  margin: auto;
+  padding: 14px;
+}
+
+#viewer {
+  width: 100%;
+  height: 58vh;
+  min-height: 360px;
+  background: radial-gradient(circle, #1c3150, #080d18 75%);
+  border: 1px solid #263b5d;
+  border-radius: 15px;
+  overflow: hidden;
+  position: relative;
+}
+
+#viewer canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#status {
+  color: #8fcfff;
+  text-align: center;
+  padding: 12px;
+  font-size: 14px;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 14px;
+}
+
+button, .upload {
+  border: 1px solid #31527d;
+  border-radius: 10px;
+  background: #14243c;
+  color: white;
+  padding: 15px 8px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+button:active, .upload:active {
+  background: #245184;
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.upload {
+  display: block;
+  text-align: center;
+  margin-top: 14px;
+  background: #123b58;
+}
+
+#file {
+  display: none;
+}
+
+.reset {
+  grid-column: span 2;
+  background: #3b2630;
+  border-color: #784252;
+}
+
+.note {
+  color: #94a5bd;
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+  margin: 16px 5px;
+}
+</style>
 </head>
 
 <body>
 
 <header>
-<h2>ALOK ANIMATION STUDIO</h2>
-<p>VRM Gesture and Movement Tester</p>
+  <h1>ALOK</h1>
+  <p>VRM Animation Studio</p>
 </header>
 
-<div id="viewer">
-<div id="status">Upload your VRM character</div>
-</div>
+<main>
 
-<div class="panel">
+  <div id="viewer"></div>
 
-<input id="upload" type="file" accept=".vrm">
+  <div id="status">Upload your VRM character to begin.</div>
 
-<h3>CHARACTER ANIMATIONS</h3>
+  <label class="upload" for="file">
+    Upload VRM Character
+  </label>
+  <input type="file" id="file" accept=".vrm">
 
-<div class="buttons">
-<button data-action="namaste">🙏 Namaste</button>
-<button data-action="thinking">🤔 Thinking</button>
-<button data-action="wave">👋 Wave</button>
-<button data-action="thumb">👍 Thumbs Up</button>
-</div>
+  <div class="controls">
+    <button id="wave" disabled>👋 Wave</button>
+    <button id="namaste" disabled>🙏 Namaste</button>
+    <button id="thinking" disabled>🤔 Thinking</button>
+    <button id="thumbs" disabled>👍 Thumbs Up</button>
+    <button id="reset" class="reset" disabled>↩ Rest Position</button>
+  </div>
 
-<button id="reset">RETURN TO REST POSITION</button>
+  <p class="note">
+    Upload a VRM model. Select an animation to preview it.
+    Animations transition smoothly instead of jumping between poses.
+  </p>
 
-<small>
-Rest position: arms down beside the legs.
-Each gesture is animated in stages. Upload your VRM model before
-selecting an animation.
-</small>
-
-</div>
+</main>
 
 <script type="module">
+import * as THREE from
+  "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 
-import * as THREE from "three";
-import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
-import {VRMLoaderPlugin,VRMUtils} from "@pixiv/three-vrm";
+import { GLTFLoader } from
+  "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js";
 
-/* ==========================================
-   SCENE
-========================================== */
+import { VRMLoaderPlugin, VRMUtils } from
+  "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.0.0/lib/three-vrm.module.js";
 
-const viewer=document.getElementById("viewer");
-const status=document.getElementById("status");
+const viewer = document.getElementById("viewer");
+const statusText = document.getElementById("status");
 
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x101b2d);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b1424);
 
-const camera=new THREE.PerspectiveCamera(
- 30,viewer.clientWidth/viewer.clientHeight,0.1,100
+const camera = new THREE.PerspectiveCamera(
+  30,
+  viewer.clientWidth / viewer.clientHeight,
+  0.1,
+  100
 );
 
-camera.position.set(0,1.3,4.5);
+camera.position.set(0, 1.35, 4.5);
 
-const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
-renderer.setSize(viewer.clientWidth,viewer.clientHeight);
-renderer.outputColorSpace=THREE.SRGBColorSpace;
+const renderer = new THREE.WebGLRenderer({
+  antialias: true,
+  alpha: false
+});
 
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(viewer.clientWidth, viewer.clientHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
 viewer.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xffffff,0x68758a,2));
+scene.add(new THREE.HemisphereLight(0xffffff, 0x52617c, 2));
 
-const light=new THREE.DirectionalLight(0xffffff,2);
-light.position.set(2,4,5);
+const light = new THREE.DirectionalLight(0xffffff, 2.2);
+light.position.set(2, 4, 5);
 scene.add(light);
 
-const clock=new THREE.Clock();
+const fillLight = new THREE.DirectionalLight(0x65aaff, 1);
+fillLight.position.set(-3, 2, -2);
+scene.add(fillLight);
 
-let vrm=null;
-let bones={};
-let rest={};
-let currentPose={};
-let sequence=[];
-let phaseIndex=0;
-let phaseTime=0;
-let phaseFrom={};
-let phaseTo={};
-let activeAction="idle";
-let waveTime=0;
+let vrm = null;
+let bones = {};
+let rest = {};
+let activeAnimation = "rest";
+let animationStart = 0;
+let animationDuration = 650;
+let waveStart = 0;
 
-/* ==========================================
-   VRM LOADING
-========================================== */
+const boneNames = [
+  "hips",
+  "spine",
+  "chest",
+  "neck",
+  "head",
 
-const loader=new GLTFLoader();
-loader.register(parser=>new VRMLoaderPlugin(parser));
+  "leftShoulder",
+  "leftUpperArm",
+  "leftLowerArm",
+  "leftHand",
 
-document.getElementById("upload").addEventListener("change",async event=>{
+  "rightShoulder",
+  "rightUpperArm",
+  "rightLowerArm",
+  "rightHand",
 
- const file=event.target.files[0];
- if(!file)return;
+  "leftThumbMetacarpal",
+  "leftThumbProximal",
+  "leftThumbDistal",
+  "leftIndexProximal",
+  "leftMiddleProximal",
 
- status.textContent="Loading VRM...";
-
- try{
-
-  const buffer=await file.arrayBuffer();
-
-  const gltf=await new Promise((resolve,reject)=>{
-   loader.parse(buffer,"",resolve,reject);
-  });
-
-  if(vrm){
-   scene.remove(vrm.scene);
-   VRMUtils.deepDispose(vrm.scene);
-  }
-
-  vrm=gltf.userData.vrm;
-
-  if(!vrm)throw new Error("This file is not a valid VRM model.");
-
-  VRMUtils.rotateVRM0(vrm);
-  scene.add(vrm.scene);
-
-  setupBones();
-  setRestPose();
-  frameCharacter();
-
-  status.textContent="Character loaded";
-
- }catch(error){
-
-  console.error(error);
-  status.textContent="Loading failed: "+error.message;
-
- }
-
-});
-
-/* ==========================================
-   CAMERA
-========================================== */
-
-function frameCharacter(){
-
- const box=new THREE.Box3().setFromObject(vrm.scene);
- const center=box.getCenter(new THREE.Vector3());
- const size=box.getSize(new THREE.Vector3());
-
- camera.position.set(
-  center.x,
-  center.y,
-  center.z+Math.max(size.y,1)*2.3
- );
-
- camera.lookAt(center);
-}
-
-/* ==========================================
-   BONE INITIALIZATION
-========================================== */
-
-const boneNames=[
- "hips","spine","chest","neck","head",
- "leftShoulder","rightShoulder",
- "leftUpperArm","rightUpperArm",
- "leftLowerArm","rightLowerArm",
- "leftHand","rightHand"
+  "rightThumbMetacarpal",
+  "rightThumbProximal",
+  "rightThumbDistal",
+  "rightIndexProximal",
+  "rightMiddleProximal"
 ];
 
-const fingerNames=[
- "ThumbMetacarpal","ThumbProximal","ThumbDistal",
- "IndexProximal","IndexIntermediate","IndexDistal",
- "MiddleProximal","MiddleIntermediate","MiddleDistal",
- "RingProximal","RingIntermediate","RingDistal",
- "LittleProximal","LittleIntermediate","LittleDistal"
-];
+function getBone(name) {
+  return vrm?.humanoid?.getNormalizedBoneNode(name) || null;
+}
 
-function setupBones(){
+function saveRestPose() {
+  bones = {};
+  rest = {};
 
- bones={};
- rest={};
+  for (const name of boneNames) {
+    const bone = getBone(name);
 
- const names=[...boneNames];
-
- ["left","right"].forEach(side=>{
-  fingerNames.forEach(part=>names.push(side+part));
- });
-
- names.forEach(name=>{
-
-  const bone=vrm.humanoid.getNormalizedBoneNode(name);
-
-  if(!bone){
-   console.log("Optional bone unavailable:",name);
-   return;
+    if (bone) {
+      bones[name] = bone;
+      rest[name] = bone.quaternion.clone();
+    }
   }
-
-  bones[name]=bone;
-  rest[name]=bone.quaternion.clone();
-
- });
-
 }
 
-/* ==========================================
-   POSE SYSTEM
-   Angles are offsets from the model's rest pose.
-========================================== */
-
-function quat(x=0,y=0,z=0){
-
- return new THREE.Quaternion().setFromEuler(
-  new THREE.Euler(x,y,z,"XYZ")
- );
-
-}
-
-function makePose(values={}){
-
- const result={};
-
- Object.keys(bones).forEach(name=>{
-
-  const angles=values[name]||[0,0,0];
-
-  result[name]=rest[name].clone().multiply(
-   quat(angles[0],angles[1],angles[2])
+function getOffset(x = 0, y = 0, z = 0) {
+  const euler = new THREE.Euler(
+    THREE.MathUtils.degToRad(x),
+    THREE.MathUtils.degToRad(y),
+    THREE.MathUtils.degToRad(z),
+    "XYZ"
   );
 
- });
-
- return result;
-
+  return new THREE.Quaternion().setFromEuler(euler);
 }
 
-function setRestPose(){
+function makePose(values = {}) {
+  const pose = {};
 
- if(!vrm)return;
+  for (const name of boneNames) {
+    const base = rest[name];
 
- /*
-  Relaxed arms-down starting position.
-  These are initial estimates for a T-pose VRM.
- */
+    if (!base) continue;
 
- currentPose=makePose({
+    const angles = values[name] || [0, 0, 0];
 
-  leftUpperArm:[0,0,-1.15],
-  rightUpperArm:[0,0,1.15],
-
-  leftLowerArm:[0,0,0.08],
-  rightLowerArm:[0,0,-0.08]
-
- });
-
- applyPoseImmediately(currentPose);
- setExpression("neutral");
-
-}
-
-function applyPoseImmediately(pose){
-
- Object.keys(pose).forEach(name=>{
-  if(bones[name])bones[name].quaternion.copy(pose[name]);
- });
-
-}
-
-function interpolatePose(from,to,amount){
-
- const eased=amount*amount*(3-2*amount);
-
- Object.keys(bones).forEach(name=>{
-
-  if(!from[name]||!to[name])return;
-
-  bones[name].quaternion.slerpQuaternions(
-   from[name],to[name],eased
-  );
-
- });
-
-}
-
-/* ==========================================
-   FINGER MOVEMENT
-========================================== */
-
-function openFingers(values,side="right"){
-
- const result={};
-
- fingerNames.forEach(part=>{
-
-  const name=side+part;
-
-  if(part.includes("Thumb")){
-   result[name]=[0,0,0];
-  }else{
-   result[name]=[values,0,0];
+    pose[name] = base.clone().multiply(
+      getOffset(angles[0], angles[1], angles[2])
+    );
   }
 
- });
-
- return result;
-
+  return pose;
 }
 
-function fistPose(side="right"){
+function applyPose(pose) {
+  for (const name of boneNames) {
+    if (bones[name] && pose[name]) {
+      bones[name].quaternion.copy(pose[name]);
+    }
+  }
+}
 
- const result={};
+function ease(t) {
+  t = THREE.MathUtils.clamp(t, 0, 1);
+  return t * t * (3 - 2 * t);
+}
 
- fingerNames.forEach(part=>{
+function interpolatePose(from, to, t) {
+  const amount = ease(t);
 
-  const name=side+part;
+  for (const name of boneNames) {
+    if (!bones[name]) continue;
 
-  if(part.includes("Thumb")){
-   result[name]=[0,0,0];
-  }else{
-   result[name]=[-1.0,-1.0,-0.7];
+    const a = from[name] || rest[name];
+    const b = to[name] || rest[name];
+
+    if (a && b) {
+      bones[name].quaternion.copy(a).slerp(b, amount);
+    }
+  }
+}
+
+function currentPose() {
+  const pose = {};
+
+  for (const name of boneNames) {
+    if (bones[name]) {
+      pose[name] = bones[name].quaternion.clone();
+    }
   }
 
- });
-
- return result;
-
+  return pose;
 }
 
-function thumbExtendedPose(){
+let phaseFrom = {};
+let phaseTo = {};
 
- const result=fistPose("right");
+function animateTo(pose, label, duration = 750) {
+  if (!vrm) return;
 
- result.rightThumbMetacarpal=[0,0,0.25];
- result.rightThumbProximal=[0,0,0.5];
- result.rightThumbDistal=[0,0,0.2];
+  activeAnimation = label;
+  animationStart = performance.now();
+  animationDuration = duration;
 
- return result;
+  phaseFrom = currentPose();
+  phaseTo = pose;
 
+  statusText.textContent = label.toUpperCase() + " animation";
 }
 
-/* ==========================================
-   FACIAL EXPRESSIONS
-========================================== */
-
-function setExpression(name){
-
- if(!vrm||!vrm.expressionManager)return;
-
- const manager=vrm.expressionManager;
-
- const presets=[
-  "happy","sad","angry","relaxed","surprised",
-  "neutral","blink"
- ];
-
- presets.forEach(preset=>{
-  try{
-   manager.setValue(preset,0);
-  }catch(error){}
- });
-
- try{
-  manager.setValue(name,1);
- }catch(error){
-  console.log("Expression unavailable:",name);
- }
-
+function restPose() {
+  return makePose({});
 }
 
-/* ==========================================
-   ANIMATION SEQUENCER
-========================================== */
-
-function startSequence(name,steps){
-
- activeAction=name;
- sequence=steps;
- phaseIndex=0;
- phaseTime=0;
- waveTime=0;
-
- phaseFrom=makePose({});
- phaseTo=makePose(steps[0].pose);
-
- status.textContent="Playing: "+name;
-
- setExpression(steps[0].expression||"neutral");
-
-}
-
-/* ==========================================
-   NAMASTE
-========================================== */
-
-function namaste(){
-
- startSequence("Namaste",[
-
-  /*
-   Stage 1:
-   Right arm moves forward toward chest.
-  */
-
-  {
-   duration:650,
-   expression:"neutral",
-   pose:{
-    leftUpperArm:[0,0,-1.15],
-    rightUpperArm:[-1.0,0,0.55],
-    rightLowerArm:[0,0,-1.0]
-   }
-  },
-
-  /*
-   Stage 2:
-   Left arm follows the right arm.
-  */
-
-  {
-   duration:650,
-   expression:"neutral",
-   pose:{
-    leftUpperArm:[-1.0,0,-0.55],
-    rightUpperArm:[-1.0,0,0.55],
-    leftLowerArm:[0,0,1.0],
-    rightLowerArm:[0,0,-1.0]
-   }
-  },
-
-  /*
-   Stage 3:
-   Both palms face inward and meet.
-   Fingers are extended.
-  */
-
-  {
-   duration:450,
-   expression:"relaxed",
-   pose:{
-    leftUpperArm:[-1.0,0,-0.65],
-    rightUpperArm:[-1.0,0,0.65],
-    leftLowerArm:[0,0,1.2],
-    rightLowerArm:[0,0,-1.2],
-    leftHand:[0,0,-0.1],
-    rightHand:[0,0,0.1],
-    ...openFingers(0,"left"),
-    ...openFingers(0,"right")
-   }
-  },
-
-  /*
-   Hold the greeting.
-  */
-
-  {
-   duration:1800,
-   expression:"happy",
-   pose:{
-    leftUpperArm:[-1.0,0,-0.65],
-    rightUpperArm:[-1.0,0,0.65],
-    leftLowerArm:[0,0,1.2],
-    rightLowerArm:[0,0,-1.2],
-    leftHand:[0,0,-0.1],
-    rightHand:[0,0,0.1],
-    ...openFingers(0,"left"),
-    ...openFingers(0,"right")
-   }
-  }
-
- ]);
-
-}
-
-/* ==========================================
-   THINKING
-========================================== */
-
-function thinking(){
-
- startSequence("Thinking",[
-
-  /*
-   Move the right hand toward the mouth.
-  */
-
-  {
-   duration:600,
-   expression:"neutral",
-   pose:{
-    rightUpperArm:[-0.8,0,0.85],
-    rightLowerArm:[0,0,-1.5],
-    rightHand:[0,0,0.2],
-    ...openFingers(-0.2,"right")
-   }
-  },
-
-  /*
-   Move the hand toward the forehead.
-  */
-
-  {
-   duration:550,
-   expression:"sad",
-   pose:{
-    rightUpperArm:[-0.65,0,1.0],
-    rightLowerArm:[0,0,-1.8],
-    rightHand:[0.15,0,0.2],
-    head:[0.12,0.12,0],
-    ...openFingers(-0.15,"right")
-   }
-  },
-
-  /*
-   Hold the thoughtful expression.
-  */
-
-  {
-   duration:2200,
-   expression:"sad",
-   pose:{
-    rightUpperArm:[-0.65,0,1.0],
-    rightLowerArm:[0,0,-1.8],
-    rightHand:[0.15,0,0.2],
-    head:[0.12,0.12,0],
-    ...openFingers(-0.15,"right")
-   }
-  }
-
- ]);
-
-}
-
-/* ==========================================
-   WAVE
-========================================== */
-
-function wave(){
-
- startSequence("Wave",[
-
-  /*
-   Raise the arm high and bend elbow.
-  */
-
-  {
-   duration:650,
-   expression:"happy",
-   pose:{
-    rightUpperArm:[0,0,2.2],
-    rightLowerArm:[0,0,-1.0],
-    rightHand:[0,0,0]
-   }
-  },
-
-  /*
-   Hold raised arm while wrist moves repeatedly.
-  */
-
-  {
-   duration:4000,
-   expression:"happy",
-   pose:{
-    rightUpperArm:[0,0,2.2],
-    rightLowerArm:[0,0,-1.0],
-    rightHand:[0,0,0]
-   },
-   loopWave:true
-  }
-
- ]);
-
-}
-
-/* ==========================================
-   THUMBS UP
-========================================== */
-
-function thumbsUp(){
-
- startSequence("Thumbs Up",[
-
-  /*
-   Move hand forward at chest height.
-  */
-
-  {
-   duration:450,
-   expression:"happy",
-   pose:{
-    rightUpperArm:[-0.9,0,0.75],
-    rightLowerArm:[0,0,-1.0],
-    rightHand:[0,0,0],
-    ...openFingers(0,"right")
-   }
-  },
-
-  /*
-   Close fingers into a fist.
-  */
-
-  {
-   duration:250,
-   expression:"happy",
-   pose:{
-    rightUpperArm:[-0.9,0,0.75],
-    rightLowerArm:[0,0,-1.0],
-    rightHand:[0,0,0],
-    ...fistPose("right")
-   }
-  },
-
-  /*
-   Extend the thumb.
-  */
-
-  {
-   duration:180,
-   expression:"happy",
-   pose:{
-    rightUpperArm:[-0.9,0,0.75],
-    rightLowerArm:[0,0,-1.0],
-    rightHand:[0,0,0],
-    ...thumbExtendedPose()
-   }
-  },
-
-  /*
-   Hold thumbs up.
-  */
-
-  {
-   duration:1800,
-   expression:"happy",
-   pose:{
-    rightUpperArm:[-0.9,0,0.75],
-    rightLowerArm:[0,0,-1.0],
-    rightHand:[0,0,0],
-    ...thumbExtendedPose()
-   }
-  }
-
- ]);
-
-}
-
-/* ==========================================
-   SEQUENCE UPDATE
-========================================== */
-
-function updateSequence(delta){
-
- if(!sequence.length)return;
-
- const step=sequence[phaseIndex];
-
- phaseTime+=delta*1000;
-
- const progress=Math.min(phaseTime/step.duration,1);
-
- interpolatePose(phaseFrom,phaseTo,progress);
-
- if(step.loopWave){
-
-  /*
-   Repeated wrist rotation.
-   This continues while the arm stays raised.
-  */
-
-  const wrist=bones.rightHand;
-
-  if(wrist){
-
-   const angle=Math.sin(clock.elapsedTime*8)*0.48;
-
-   const waveRotation=quat(0,0,angle);
-
-   const waveTarget=phaseTo.rightHand.clone().multiply(waveRotation);
-
-   wrist.quaternion.slerp(waveTarget,0.35);
-
-  }
-
- }
-
- if(progress>=1){
-
-  phaseFrom={};
-
-  Object.keys(bones).forEach(name=>{
-   phaseFrom[name]=bones[name].quaternion.clone();
+/*
+  These values are local bone rotation offsets.
+  Their visual direction can vary between VRM models.
+*/
+
+function wavePose() {
+  return makePose({
+    rightUpperArm: [0, 0, -65],
+    rightLowerArm: [0, 0, -75],
+    rightHand: [0, 0, 0],
+
+    leftUpperArm: [0, 0, 75],
+    leftLowerArm: [0, 0, 0]
   });
-
-  if(phaseIndex<sequence.length-1){
-
-   phaseIndex++;
-   phaseTime=0;
-   phaseTo=makePose(sequence[phaseIndex].pose);
-
-   setExpression(sequence[phaseIndex].expression||"neutral");
-
-  }else{
-
-   if(step.loopWave){
-    phaseTime=0;
-   }else{
-    sequence=[];
-    activeAction="idle";
-    status.textContent="Animation complete";
-   }
-
-  }
-
- }
-
 }
 
-/* ==========================================
-   BUTTONS
-========================================== */
+function namastePose() {
+  return makePose({
+    leftUpperArm: [0, 0, 55],
+    leftLowerArm: [0, 0, -95],
+    leftHand: [0, 0, 0],
 
-document.querySelectorAll("[data-action]").forEach(button=>{
+    rightUpperArm: [0, 0, -55],
+    rightLowerArm: [0, 0, 95],
+    rightHand: [0, 0, 0],
 
- button.addEventListener("click",()=>{
-
-  document.querySelectorAll("button").forEach(b=>{
-   b.classList.remove("active");
+    chest: [0, 0, 0]
   });
+}
 
-  button.classList.add("active");
+function thinkingPose() {
+  return makePose({
+    rightUpperArm: [-15, 0, -55],
+    rightLowerArm: [0, 0, -105],
+    rightHand: [0, 0, 10],
 
-  const name=button.dataset.action;
+    leftUpperArm: [0, 0, 75],
+    leftLowerArm: [0, 0, 0],
 
-  if(name==="namaste")namaste();
-  if(name==="thinking")thinking();
-  if(name==="wave")wave();
-  if(name==="thumb")thumbsUp();
+    head: [0, 0, -7]
+  });
+}
 
- });
+function thumbsPose() {
+  return makePose({
+    rightUpperArm: [-15, 0, -55],
+    rightLowerArm: [0, 0, -50],
+    rightHand: [0, 0, 0],
 
+    rightThumbMetacarpal: [0, 0, -35],
+    rightThumbProximal: [0, 0, -35],
+    rightThumbDistal: [0, 0, -20],
+
+    rightIndexProximal: [0, 0, 65],
+    rightMiddleProximal: [0, 0, 65],
+
+    leftUpperArm: [0, 0, 75],
+    leftLowerArm: [0, 0, 0]
+  });
+}
+
+function startWave() {
+  animateTo(wavePose(), "wave", 850);
+  waveStart = performance.now();
+}
+
+function updateWave(time) {
+  if (activeAnimation !== "wave") return;
+
+  const wrist = bones.rightHand;
+
+  if (!wrist) return;
+
+  const movement = Math.sin((time - waveStart) / 230) * 18;
+
+  const waveRotation = getOffset(0, movement, 0);
+
+  const base = phaseTo.rightHand || rest.rightHand;
+
+  if (base) {
+    wrist.quaternion.copy(base).multiply(waveRotation);
+  }
+}
+
+function setButtons(enabled) {
+  for (const id of ["wave", "namaste", "thinking", "thumbs", "reset"]) {
+    document.getElementById(id).disabled = !enabled;
+  }
+}
+
+document.getElementById("file").addEventListener("change", async event => {
+  const file = event.target.files[0];
+
+  if (!file) return;
+
+  statusText.textContent = "Loading VRM character...";
+  setButtons(false);
+
+  try {
+    const url = URL.createObjectURL(file);
+
+    const loader = new GLTFLoader();
+    loader.register(parser => new VRMLoaderPlugin(parser));
+
+    const gltf = await loader.loadAsync(url);
+
+    if (vrm) {
+      scene.remove(vrm.scene);
+      VRMUtils.deepDispose(vrm.scene);
+    }
+
+    vrm = gltf.userData.vrm;
+
+    if (!vrm) {
+      throw new Error("No VRM data found in this file.");
+    }
+
+    VRMUtils.rotateVRM0(vrm);
+
+    scene.add(vrm.scene);
+
+    vrm.scene.position.set(0, 0, 0);
+    vrm.scene.rotation.set(0, 0, 0);
+
+    const box = new THREE.Box3().setFromObject(vrm.scene);
+    const height = box.max.y - box.min.y;
+
+    if (height > 0) {
+      camera.position.set(0, height * 0.52, height * 2.7);
+      camera.lookAt(0, height * 0.48, 0);
+    }
+
+    saveRestPose();
+
+    animateTo(restPose(), "rest", 100);
+
+    setButtons(true);
+    statusText.textContent = "ALOK is ready. Select an animation.";
+
+    URL.revokeObjectURL(url);
+
+  } catch (error) {
+    console.error(error);
+    statusText.textContent = "Error loading VRM: " + error.message;
+  }
 });
 
-document.getElementById("reset").addEventListener("click",()=>{
+document.getElementById("wave").onclick = startWave;
 
- if(!vrm)return;
+document.getElementById("namaste").onclick = () => {
+  animateTo(namastePose(), "namaste", 900);
+};
 
- sequence=[];
- activeAction="idle";
+document.getElementById("thinking").onclick = () => {
+  animateTo(thinkingPose(), "thinking", 900);
+};
 
- setRestPose();
+document.getElementById("thumbs").onclick = () => {
+  animateTo(thumbsPose(), "thumbs up", 900);
+};
 
- document.querySelectorAll("button").forEach(b=>{
-  b.classList.remove("active");
- });
+document.getElementById("reset").onclick = () => {
+  animateTo(restPose(), "rest", 850);
+};
 
- status.textContent="Rest position";
+function update(time) {
+  requestAnimationFrame(update);
 
-});
+  if (vrm) {
+    if (activeAnimation !== "wave") {
+      const elapsed = time - animationStart;
+      const progress = elapsed / animationDuration;
 
-/* ==========================================
-   RESIZE
-========================================== */
+      if (progress <= 1) {
+        interpolatePose(phaseFrom, phaseTo, progress);
+      } else {
+        applyPose(phaseTo);
+      }
+    } else {
+      const elapsed = time - animationStart;
+      const progress = Math.min(elapsed / animationDuration, 1);
 
-new ResizeObserver(()=>{
+      interpolatePose(phaseFrom, phaseTo, progress);
+      updateWave(time);
+    }
 
- const width=viewer.clientWidth;
- const height=viewer.clientHeight;
-
- camera.aspect=width/height;
- camera.updateProjectionMatrix();
-
- renderer.setSize(width,height);
-
-}).observe(viewer);
-
-/* ==========================================
-   MAIN LOOP
-========================================== */
-
-function animate(){
-
- requestAnimationFrame(animate);
-
- const delta=Math.min(clock.getDelta(),0.05);
-
- if(vrm){
-
-  if(sequence.length){
-   updateSequence(delta);
+    vrm.update(0.016);
   }
 
-  vrm.update(delta);
-
- }
-
- renderer.render(scene,camera);
-
+  renderer.render(scene, camera);
 }
 
-animate();
+requestAnimationFrame(update);
 
+window.addEventListener("resize", () => {
+  const width = viewer.clientWidth;
+  const height = viewer.clientHeight;
+
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
+
+  renderer.setSize(width, height);
+});
 </script>
+
 </body>
 </html>
