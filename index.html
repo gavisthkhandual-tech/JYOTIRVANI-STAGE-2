@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080b14">
-<title>JYOTIRVANI AI</title>
+<title>JYOTIRVANI | ALOK</title>
 
 <script type="importmap">
 {
@@ -17,22 +17,16 @@
 </script>
 
 <style>
-* {
-  box-sizing: border-box;
-}
-
+* { box-sizing: border-box; }
 html, body {
   margin: 0;
   width: 100%;
   height: 100%;
   background: #080b14;
-  color: white;
+  color: #fff;
   font-family: Arial, sans-serif;
 }
-
-body {
-  overflow: hidden;
-}
+body { overflow: hidden; }
 
 header {
   height: 60px;
@@ -43,71 +37,59 @@ header {
   background: #101725;
   border-bottom: 1px solid #26354c;
 }
-
 .logo {
   color: #65d9ff;
-  font-size: 20px;
-  font-weight: bold;
+  font-size: 19px;
+  font-weight: 800;
   letter-spacing: 2px;
 }
-
-.status {
-  color: #a8b8ca;
-  font-size: 12px;
+.character-name {
+  color: #d6e7ff;
+  font-size: 13px;
 }
-
 .app {
   display: flex;
   width: 100%;
   height: calc(100dvh - 60px);
 }
-
 .stage {
   position: relative;
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  background: radial-gradient(
-    ellipse at center,
-    #172b46 0%,
-    #080b14 75%
-  );
+  background: radial-gradient(ellipse at center, #172b46 0%, #080b14 76%);
 }
-
 #avatarCanvas {
   display: block;
   width: 100%;
   height: 100%;
 }
-
 .avatar-status {
   position: absolute;
-  top: 15px;
-  left: 15px;
   z-index: 2;
-  color: #9bb4ce;
+  top: 14px;
+  left: 15px;
+  color: #b7cbe4;
   font-size: 12px;
   pointer-events: none;
 }
-
 .progress-container {
   position: absolute;
-  bottom: 18px;
+  z-index: 2;
+  bottom: 14px;
   left: 10%;
   width: 80%;
-  height: 5px;
+  height: 4px;
   background: #26354c;
-  border-radius: 10px;
+  border-radius: 8px;
   overflow: hidden;
 }
-
 #progressBar {
   width: 0%;
   height: 100%;
   background: #65d9ff;
-  transition: width 0.2s;
+  transition: width .2s;
 }
-
 .chat-panel {
   width: 340px;
   max-width: 42%;
@@ -115,20 +97,19 @@ header {
   flex-direction: column;
   background: #101725;
   border-left: 1px solid #26354c;
+  min-height: 0;
 }
-
 .chat-title {
-  padding: 18px;
+  padding: 16px;
   font-weight: bold;
   border-bottom: 1px solid #26354c;
 }
-
 #chatMessages {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   padding: 14px;
 }
-
 .message {
   padding: 11px 13px;
   margin-bottom: 10px;
@@ -138,24 +119,20 @@ header {
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
-
 .user-message {
   background: #17456b;
-  margin-left: 20px;
+  margin-left: 18px;
 }
-
 .ai-message {
   background: #202d40;
-  margin-right: 20px;
+  margin-right: 18px;
 }
-
 .chat-input-area {
   display: flex;
   gap: 8px;
   padding: 12px;
   border-top: 1px solid #26354c;
 }
-
 #messageInput {
   flex: 1;
   min-width: 0;
@@ -166,9 +143,8 @@ header {
   color: white;
   outline: none;
 }
-
-button {
-  padding: 11px 13px;
+button, select {
+  padding: 10px 12px;
   border: 0;
   border-radius: 9px;
   background: #087eae;
@@ -176,29 +152,38 @@ button {
   font-weight: bold;
   cursor: pointer;
 }
-
 button:disabled {
-  opacity: 0.5;
+  opacity: .5;
   cursor: not-allowed;
 }
-
 .controls {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
-  padding: 12px;
+  padding: 10px;
   background: #101725;
   border-top: 1px solid #26354c;
 }
-
-.controls button {
+.controls button { font-size: 12px; }
+#voiceButton.listening { background: #b52e48; }
+#voiceSelect {
+  max-width: 170px;
+  background: #202d40;
+  border: 1px solid #34465f;
   font-size: 12px;
 }
-
-#voiceButton.listening {
-  background: #b52e48;
+#exitFullscreen {
+  display: none;
+  position: fixed;
+  z-index: 20;
+  top: 14px;
+  right: 14px;
+  background: #14263dcc;
+  border: 1px solid #8ba8c7;
+  padding: 11px 14px;
 }
-
+body.fullscreen-mode { overflow: hidden; }
 body.fullscreen-mode header,
 body.fullscreen-mode .chat-panel,
 body.fullscreen-mode .controls,
@@ -206,462 +191,608 @@ body.fullscreen-mode .avatar-status,
 body.fullscreen-mode .progress-container {
   display: none;
 }
-
 body.fullscreen-mode .app {
   height: 100dvh;
+  width: 100vw;
 }
-
 body.fullscreen-mode .stage {
-  width: 100%;
+  width: 100vw;
+  height: 100dvh;
+  flex: 1;
 }
+body.fullscreen-mode #exitFullscreen { display: block; }
 
 @media (max-width: 700px) {
-  body {
-    overflow: auto;
-  }
-
+  body { overflow: auto; }
   .app {
     flex-direction: column;
     height: calc(100dvh - 60px);
   }
-
   .stage {
     flex: 1;
-    min-height: 240px;
+    min-height: 250px;
   }
-
   .chat-panel {
     width: 100%;
     max-width: 100%;
-    height: 44%;
+    height: 42%;
     min-height: 190px;
     border-left: 0;
     border-top: 1px solid #26354c;
   }
-
-  .chat-title {
-    padding: 10px;
-  }
-
-  #chatMessages {
-    padding: 9px;
-  }
+  .chat-title { padding: 10px; }
+  #chatMessages { padding: 9px; }
+  .controls { gap: 6px; }
+  .controls button { padding: 9px 10px; }
 }
 </style>
 </head>
 
 <body>
-
 <header>
-  <div class="logo">JYOTIRVANI AI</div>
-  <div class="status" id="connectionStatus">Starting...</div>
+  <div class="logo">JYOTIRVANI</div>
+  <div class="character-name">Your AI companion · ALOK</div>
 </header>
 
 <div class="app">
-
-  <main class="stage">
-    <div class="avatar-status" id="avatarStatus">
-      Initializing character...
-    </div>
-
+  <main class="stage" id="stage">
+    <div class="avatar-status" id="avatarStatus">Preparing Alok...</div>
     <canvas id="avatarCanvas"></canvas>
-
     <div class="progress-container">
       <div id="progressBar"></div>
     </div>
   </main>
 
   <section class="chat-panel">
-    <div class="chat-title">Chat with Jyotirvani</div>
-
+    <div class="chat-title">Chat with Alok</div>
     <div id="chatMessages">
       <div class="message ai-message">
-        Hello! I am Jyotirvani. How can I help you today?
+        Namaste! I am Alok, the AI character of Jyotirvani. How can I help you?
       </div>
     </div>
-
     <div class="chat-input-area">
-      <input
-        id="messageInput"
-        type="text"
-        placeholder="Type your message..."
-        autocomplete="off"
-      >
+      <input id="messageInput" type="text"
+        placeholder="Ask Alok something..." autocomplete="off">
       <button id="sendButton">Send</button>
     </div>
   </section>
-
 </div>
 
 <div class="controls">
   <button id="voiceButton">Start Voice</button>
   <button id="uploadButton">Upload VRM</button>
   <button id="fullscreenButton">Full Screen</button>
-  <button id="namasteButton">Namaste</button>
-  <button id="waveButton">Wave</button>
-  <button id="explainButton">Explain</button>
-  <button id="thumbButton">Thumbs Up</button>
-  <button id="danceButton">Dance</button>
-  <button id="turnButton">Turn 360°</button>
+  <button data-gesture="namaste">Namaste</button>
+  <button data-gesture="wave">Wave</button>
+  <button data-gesture="think">Thinking</button>
+  <button data-gesture="explain">Explain</button>
+  <button data-gesture="thumb">Thumbs Up</button>
+  <button data-gesture="dance">Dance</button>
+  <button data-gesture="turn">Turn 360°</button>
+  <select id="voiceSelect" aria-label="Speech voice">
+    <option>Loading voices...</option>
+  </select>
 </div>
 
-<input
-  type="file"
-  id="vrmInput"
-  accept=".vrm"
-  hidden
->
+<input type="file" id="vrmInput" accept=".vrm" hidden>
+<button id="exitFullscreen">Exit Full Screen ✕</button>
 
 <script>
-const chatMessages = document.getElementById("chatMessages");
-const messageInput = document.getElementById("messageInput");
-const sendButton = document.getElementById("sendButton");
-const voiceButton = document.getElementById("voiceButton");
-const uploadButton = document.getElementById("uploadButton");
-const vrmInput = document.getElementById("vrmInput");
-const connectionStatus = document.getElementById("connectionStatus");
+(() => {
+  "use strict";
 
-let recognition = null;
-let listening = false;
-let isSpeaking = false;
-let requestInProgress = false;
+  const $ = id => document.getElementById(id);
+  const chatMessages = $("chatMessages");
+  const messageInput = $("messageInput");
+  const voiceButton = $("voiceButton");
+  const voiceSelect = $("voiceSelect");
 
-function addMessage(text, type) {
-  const message = document.createElement("div");
-  message.className = "message " + type;
-  message.textContent = text;
+  let recognition = null;
+  let listening = false;
+  let isSpeaking = false;
+  let requestInProgress = false;
+  let currentUtterance = null;
+  let availableVoices = [];
 
-  chatMessages.appendChild(message);
-  chatMessages.scrollTop = chatMessages.scrollHeight;
-}
+  function addMessage(text, type) {
+    const node = document.createElement("div");
+    node.className = "message " + type;
+    node.textContent = text;
+    chatMessages.appendChild(node);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
 
-function speak(text) {
-  return new Promise(resolve => {
-    if (!("speechSynthesis" in window)) {
-      resolve();
+  function avatarEvent(name, detail = {}) {
+    window.dispatchEvent(
+      new CustomEvent("jyotirvani:" + name, { detail })
+    );
+  }
+
+  function refreshVoices() {
+    if (!("speechSynthesis" in window)) return;
+
+    availableVoices = window.speechSynthesis.getVoices();
+    const previous = voiceSelect.value;
+    voiceSelect.innerHTML = "";
+
+    if (!availableVoices.length) {
+      const option = document.createElement("option");
+      option.textContent = "Device voices unavailable";
+      voiceSelect.appendChild(option);
       return;
     }
 
-    window.speechSynthesis.cancel();
-
-    const speech = new SpeechSynthesisUtterance(text);
-    speech.lang = "en-IN";
-    speech.rate = 1;
-    speech.pitch = 1;
-
-    speech.onstart = () => {
-      isSpeaking = true;
-    };
-
-    speech.onend = () => {
-      isSpeaking = false;
-      resolve();
-    };
-
-    speech.onerror = () => {
-      isSpeaking = false;
-      resolve();
-    };
-
-    window.speechSynthesis.speak(speech);
-  });
-}
-
-function startListening() {
-  if (!recognition || !listening || isSpeaking || requestInProgress) {
-    return;
-  }
-
-  try {
-    recognition.start();
-  } catch (error) {
-    console.log("Recognition start:", error);
-  }
-}
-
-async function sendMessage(text) {
-  const message = text.trim();
-
-  if (!message || requestInProgress) return;
-
-  requestInProgress = true;
-
-  if (recognition && listening) {
-    try {
-      recognition.stop();
-    } catch (error) {
-      console.log(error);
-    }
-  }
-
-  addMessage(message, "user-message");
-  messageInput.value = "";
-  sendButton.disabled = true;
-
-  try {
-    const response = await fetch("/api/chat", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        message: message
-      })
+    availableVoices.forEach((voice, index) => {
+      const option = document.createElement("option");
+      option.value = String(index);
+      option.textContent =
+        voice.name + (voice.lang ? " · " + voice.lang : "");
+      voiceSelect.appendChild(option);
     });
 
-    if (!response.ok) {
-      throw new Error("Server error: " + response.status);
-    }
+    const maleHints =
+      /male|man|david|daniel|alex|aarav|ravi|heera|microsoft arjun/i;
 
-    const data = await response.json();
-
-    if (!data.reply) {
-      throw new Error("The AI returned an empty reply.");
-    }
-
-    addMessage(data.reply, "ai-message");
-
-    requestInProgress = false;
-    sendButton.disabled = false;
-
-    await speak(data.reply);
-
-  } catch (error) {
-    console.error("Chat error:", error);
-
-    addMessage(
-      "Sorry, I could not connect to the AI. Please try again.",
-      "ai-message"
+    let preferred = availableVoices.findIndex(v =>
+      maleHints.test(v.name) &&
+      /^en(-|_)?(IN|GB|US)?/i.test(v.lang)
     );
 
-    requestInProgress = false;
-    sendButton.disabled = false;
+    if (preferred < 0)
+      preferred = availableVoices.findIndex(v => maleHints.test(v.name));
+
+    if (preferred < 0)
+      preferred = availableVoices.findIndex(v => /^en-IN/i.test(v.lang));
+
+    if (preferred < 0) preferred = 0;
+
+    voiceSelect.value =
+      availableVoices.some((v, i) => String(i) === previous)
+        ? previous
+        : String(preferred);
   }
 
-  if (listening) {
-    setTimeout(startListening, 500);
+  if ("speechSynthesis" in window) {
+    refreshVoices();
+    window.speechSynthesis.onvoiceschanged = refreshVoices;
   }
-}
 
-sendButton.addEventListener("click", () => {
-  sendMessage(messageInput.value);
-});
+  function stopSpeaking() {
+    if ("speechSynthesis" in window)
+      window.speechSynthesis.cancel();
 
-messageInput.addEventListener("keydown", event => {
-  if (event.key === "Enter") {
-    sendMessage(messageInput.value);
+    isSpeaking = false;
+    currentUtterance = null;
+
+    avatarEvent("state", {
+      state: listening ? "listening" : "idle"
+    });
   }
-});
 
-const SpeechRecognition =
-  window.SpeechRecognition ||
-  window.webkitSpeechRecognition;
+  function speak(text) {
+    return new Promise(resolve => {
+      if (!("speechSynthesis" in window)) {
+        resolve();
+        return;
+      }
 
-if (SpeechRecognition) {
-  recognition = new SpeechRecognition();
+      window.speechSynthesis.cancel();
 
-  recognition.lang = "en-IN";
-  recognition.continuous = true;
-  recognition.interimResults = false;
+      const utterance = new SpeechSynthesisUtterance(text);
+      const chosen = availableVoices[Number(voiceSelect.value)];
 
-  recognition.onresult = event => {
-    const result = event.results[event.results.length - 1];
+      if (chosen) {
+        utterance.voice = chosen;
+        utterance.lang = chosen.lang || "en-IN";
+      } else {
+        utterance.lang = "en-IN";
+      }
 
-    if (result.isFinal && !requestInProgress && !isSpeaking) {
-      sendMessage(result[0].transcript);
+      utterance.rate = 0.96;
+      utterance.pitch = 0.88;
+      currentUtterance = utterance;
+
+      utterance.onstart = () => {
+        if (currentUtterance !== utterance) return;
+
+        isSpeaking = true;
+        avatarEvent("state", { state: "speaking" });
+
+        if (recognition && listening) {
+          try { recognition.stop(); } catch (_) {}
+        }
+      };
+
+      utterance.onend = () => {
+        if (currentUtterance !== utterance) return;
+
+        isSpeaking = false;
+        currentUtterance = null;
+        avatarEvent("state", {
+          state: listening ? "listening" : "idle"
+        });
+
+        resolve();
+
+        if (listening) setTimeout(startListening, 450);
+      };
+
+      utterance.onerror = () => {
+        if (currentUtterance !== utterance) return;
+
+        isSpeaking = false;
+        currentUtterance = null;
+        avatarEvent("state", { state: "idle" });
+
+        resolve();
+
+        if (listening) setTimeout(startListening, 450);
+      };
+
+      window.speechSynthesis.speak(utterance);
+    });
+  }
+
+  function detectGesture(text) {
+    const t = text.toLowerCase();
+
+    if (/\b(namaste|namaskar|greet me)\b/.test(t))
+      return "namaste";
+
+    if (/\b(wave|waving|say hello with your hand)\b/.test(t))
+      return "wave";
+
+    if (/\b(think|thinking|let me think|considering)\b/.test(t))
+      return "think";
+
+    if (/\b(explain|explaining|present|presentation)\b/.test(t))
+      return "explain";
+
+    if (/\b(thumbs up|thumbsup)\b/.test(t))
+      return "thumb";
+
+    if (/\b(dance|dancing)\b/.test(t))
+      return "dance";
+
+    if (/\b(turn around|turn 360|rotate)\b/.test(t))
+      return "turn";
+
+    return null;
+  }
+
+  async function sendMessage(text) {
+    const message = String(text || "").trim();
+
+    if (!message || requestInProgress) return;
+
+    requestInProgress = true;
+    messageInput.value = "";
+    $("sendButton").disabled = true;
+
+    addMessage(message, "user-message");
+
+    const gesture = detectGesture(message);
+
+    if (gesture)
+      avatarEvent("gesture", { gesture });
+    else
+      avatarEvent("state", { state: "thinking" });
+
+    if (recognition && listening) {
+      try { recognition.stop(); } catch (_) {}
     }
-  };
 
-  recognition.onend = () => {
-    if (listening && !isSpeaking && !requestInProgress) {
-      setTimeout(startListening, 500);
-    }
-  };
-
-  recognition.onerror = event => {
-    console.log("Speech recognition error:", event.error);
-  };
-}
-
-voiceButton.addEventListener("click", () => {
-  if (!recognition) {
-    alert("Voice recognition is not supported. Please try Chrome.");
-    return;
-  }
-
-  listening = !listening;
-
-  if (listening) {
-    voiceButton.textContent = "Stop Voice";
-    voiceButton.classList.add("listening");
-    startListening();
-  } else {
-    voiceButton.textContent = "Start Voice";
-    voiceButton.classList.remove("listening");
+    const waiting = document.createElement("div");
+    waiting.className = "message ai-message";
+    waiting.textContent = "Alok is thinking...";
+    chatMessages.appendChild(waiting);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
 
     try {
-      recognition.stop();
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok)
+        throw new Error(data.error || "AI request failed.");
+
+      const reply = data.reply || data.response || data.text;
+
+      if (!reply)
+        throw new Error("The AI returned an empty reply.");
+
+      waiting.remove();
+      addMessage(reply, "ai-message");
+
+      requestInProgress = false;
+      $("sendButton").disabled = false;
+
+      await speak(reply);
+
     } catch (error) {
-      console.log(error);
-    }
-  }
-});
+      waiting.remove();
+      requestInProgress = false;
+      $("sendButton").disabled = false;
 
-uploadButton.addEventListener("click", () => {
-  vrmInput.click();
-});
+      avatarEvent("state", { state: "idle" });
 
-vrmInput.addEventListener("change", event => {
-  const file = event.target.files[0];
-
-  if (!file) return;
-
-  if (!file.name.toLowerCase().endsWith(".vrm")) {
-    alert("Please select a .vrm character file.");
-    return;
-  }
-
-  const reader = new FileReader();
-
-  reader.onprogress = event => {
-    if (event.lengthComputable) {
-      const percent = Math.round(
-        event.loaded / event.total * 100
+      addMessage(
+        "I could not connect to the AI. Please try again. " +
+        error.message,
+        "ai-message"
       );
 
-      document.getElementById("progressBar").style.width =
-        percent + "%";
+      if (listening) setTimeout(startListening, 500);
     }
-  };
+  }
 
-  reader.onload = () => {
-    window.dispatchEvent(
-      new CustomEvent("jyotirvani:upload", {
-        detail: {
-          buffer: reader.result
-        }
-      })
-    );
-  };
-
-  reader.onerror = () => {
-    document.getElementById("avatarStatus").textContent =
-      "Could not read the selected VRM file.";
-  };
-
-  reader.readAsArrayBuffer(file);
-});
-
-document.getElementById("fullscreenButton")
-  .addEventListener("click", () => {
-    document.body.classList.toggle("fullscreen-mode");
-    window.dispatchEvent(new Event("resize"));
+  $("sendButton").addEventListener("click", () => {
+    sendMessage(messageInput.value);
   });
 
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape") {
-    document.body.classList.remove("fullscreen-mode");
+  messageInput.addEventListener("keydown", e => {
+    if (e.key === "Enter")
+      sendMessage(messageInput.value);
+  });
+
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  function startListening() {
+    if (!recognition || !listening ||
+        isSpeaking || requestInProgress) return;
+
+    try { recognition.start(); } catch (_) {}
+  }
+
+  if (SpeechRecognition) {
+    recognition = new SpeechRecognition();
+
+    recognition.lang = "en-IN";
+    recognition.continuous = true;
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = () => {
+      avatarEvent("state", { state: "listening" });
+      voiceButton.textContent = "Stop Voice";
+      voiceButton.classList.add("listening");
+    };
+
+    recognition.onresult = event => {
+      for (let i = event.resultIndex;
+           i < event.results.length; i++) {
+
+        if (event.results[i].isFinal &&
+            !requestInProgress && !isSpeaking) {
+
+          const transcript =
+            event.results[i][0].transcript.trim();
+
+          if (transcript) sendMessage(transcript);
+          break;
+        }
+      }
+    };
+
+    recognition.onend = () => {
+      if (listening && !isSpeaking && !requestInProgress)
+        setTimeout(startListening, 500);
+    };
+
+    recognition.onerror = event => {
+      console.warn("Speech recognition:", event.error);
+
+      if (event.error === "not-allowed" ||
+          event.error === "service-not-allowed") {
+
+        listening = false;
+        voiceButton.textContent = "Start Voice";
+        voiceButton.classList.remove("listening");
+
+        addMessage(
+          "Please allow microphone access in your browser settings.",
+          "ai-message"
+        );
+      }
+    };
+  }
+
+  voiceButton.addEventListener("click", () => {
+    if (!recognition) {
+      addMessage(
+        "Speech recognition is not supported here. Please try Chrome.",
+        "ai-message"
+      );
+      return;
+    }
+
+    listening = !listening;
+
+    if (listening) {
+      voiceButton.textContent = "Starting...";
+      voiceButton.classList.add("listening");
+      startListening();
+    } else {
+      voiceButton.textContent = "Start Voice";
+      voiceButton.classList.remove("listening");
+
+      try { recognition.stop(); } catch (_) {}
+
+      stopSpeaking();
+    }
+  });
+
+  $("uploadButton").addEventListener("click", () => {
+    $("vrmInput").click();
+  });
+
+  $("vrmInput").addEventListener("change", event => {
+    const file = event.target.files && event.target.files[0];
+
+    if (!file) return;
+
+    if (!file.name.toLowerCase().endsWith(".vrm")) {
+      $("avatarStatus").textContent =
+        "Please choose a .vrm file.";
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      avatarEvent("upload", { buffer: reader.result });
+    };
+
+    reader.onerror = () => {
+      $("avatarStatus").textContent =
+        "Could not read that file.";
+    };
+
+    reader.readAsArrayBuffer(file);
+    event.target.value = "";
+  });
+
+  function enterFullscreenMode() {
+    document.body.classList.add("fullscreen-mode");
+    $("fullscreenButton").textContent = "Exit Full Screen";
     window.dispatchEvent(new Event("resize"));
   }
-});
 
-const gestureButtons = {
-  namasteButton: "namaste",
-  waveButton: "wave",
-  explainButton: "explain",
-  thumbButton: "thumb",
-  danceButton: "dance",
-  turnButton: "turn"
-};
+  function exitFullscreenMode() {
+    document.body.classList.remove("fullscreen-mode");
+    $("fullscreenButton").textContent = "Full Screen";
+    window.dispatchEvent(new Event("resize"));
+  }
 
-Object.entries(gestureButtons).forEach(([id, gesture]) => {
-  document.getElementById(id).addEventListener("click", () => {
-    window.dispatchEvent(
-      new CustomEvent("jyotirvani:gesture", {
-        detail: { gesture }
-      })
-    );
+  $("fullscreenButton").addEventListener("click", () => {
+    document.body.classList.contains("fullscreen-mode")
+      ? exitFullscreenMode()
+      : enterFullscreenMode();
   });
-});
 
-connectionStatus.textContent = "Chat interface ready";
+  $("exitFullscreen").addEventListener(
+    "click",
+    exitFullscreenMode
+  );
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape")
+      exitFullscreenMode();
+  });
+
+  document.querySelectorAll("[data-gesture]").forEach(button => {
+    button.addEventListener("click", () => {
+      avatarEvent("gesture", {
+        gesture: button.dataset.gesture
+      });
+    });
+  });
+
+  window.addEventListener("beforeunload", () => {
+    if (recognition) {
+      try { recognition.stop(); } catch (_) {}
+    }
+
+    if ("speechSynthesis" in window)
+      window.speechSynthesis.cancel();
+  });
+})();
 </script>
 
 <script type="module">
 import * as THREE from "three";
-
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-
-import {
-  VRMLoaderPlugin
-} from "@pixiv/three-vrm";
+import { VRMLoaderPlugin } from "@pixiv/three-vrm";
 
 const canvas = document.getElementById("avatarCanvas");
 const statusText = document.getElementById("avatarStatus");
 const progressBar = document.getElementById("progressBar");
+const stage = document.getElementById("stage");
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x080b14);
 
-const camera = new THREE.PerspectiveCamera(
-  30,
-  1,
-  0.1,
-  100
-);
-
+const camera = new THREE.PerspectiveCamera(30, 1, 0.01, 100);
 camera.position.set(0, 1.35, 3.2);
 
 const renderer = new THREE.WebGLRenderer({
-  canvas: canvas,
+  canvas,
   antialias: true,
-  alpha: false
+  alpha: false,
+  powerPreference: "high-performance"
 });
 
 renderer.setPixelRatio(
-  Math.min(window.devicePixelRatio, 2)
+  Math.min(window.devicePixelRatio || 1, 1.75)
 );
 
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 scene.add(
-  new THREE.HemisphereLight(
-    0xffffff,
-    0x526080,
-    2
-  )
+  new THREE.HemisphereLight(0xffffff, 0x526080, 2.1)
 );
 
-const mainLight = new THREE.DirectionalLight(
-  0xffffff,
-  2
-);
+const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+keyLight.position.set(1.5, 3, 4);
+scene.add(keyLight);
 
-mainLight.position.set(1, 2, 3);
-scene.add(mainLight);
+const fillLight = new THREE.DirectionalLight(0x829dff, 1.0);
+fillLight.position.set(-3, 2, -3);
+scene.add(fillLight);
 
 const loader = new GLTFLoader();
-
-loader.register(parser => {
-  return new VRMLoaderPlugin(parser);
-});
-
-let currentVRM = null;
-let currentGesture = "";
-let gestureStart = 0;
-let defaultY = Math.PI;
-let initialLeftArm = null;
-let initialRightArm = null;
+loader.register(parser => new VRMLoaderPlugin(parser));
 
 const clock = new THREE.Clock();
 
-function setStatus(message) {
-  statusText.textContent = message;
+let currentVRM = null;
+let loadToken = 0;
+let action = "idle";
+let actionStarted = 0;
+let avatarState = "idle";
+let defaultYaw = Math.PI;
+let bones = {};
+let baseQuaternions = {};
+let blinkTimer = 2.5;
+let blinkAmount = 0;
+let speakingPhase = 0;
+
+const boneNames = [
+  "hips", "spine", "chest", "upperChest", "neck", "head",
+  "leftShoulder", "rightShoulder",
+  "leftUpperArm", "rightUpperArm",
+  "leftLowerArm", "rightLowerArm",
+  "leftHand", "rightHand",
+
+  "leftThumbMetacarpal","leftThumbProximal","leftThumbDistal",
+  "leftIndexProximal","leftIndexIntermediate","leftIndexDistal",
+  "leftMiddleProximal","leftMiddleIntermediate","leftMiddleDistal",
+  "leftRingProximal","leftRingIntermediate","leftRingDistal",
+  "leftLittleProximal","leftLittleIntermediate","leftLittleDistal",
+
+  "rightThumbMetacarpal","rightThumbProximal","rightThumbDistal",
+  "rightIndexProximal","rightIndexIntermediate","rightIndexDistal",
+  "rightMiddleProximal","rightMiddleIntermediate","rightMiddleDistal",
+  "rightRingProximal","rightRingIntermediate","rightRingDistal",
+  "rightLittleProximal","rightLittleIntermediate","rightLittleDistal"
+];
+
+function setStatus(text) {
+  statusText.textContent = text;
+}
+
+function setProgress(value) {
+  progressBar.style.width = value + "%";
 }
 
 function resizeAvatar() {
-  const width = canvas.clientWidth || 1;
-  const height = canvas.clientHeight || 1;
+  const width = Math.max(1, stage.clientWidth);
+  const height = Math.max(1, stage.clientHeight);
 
   camera.aspect = width / height;
   camera.updateProjectionMatrix();
@@ -670,262 +801,162 @@ function resizeAvatar() {
 }
 
 window.addEventListener("resize", resizeAvatar);
+
+if ("ResizeObserver" in window) {
+  new ResizeObserver(resizeAvatar).observe(stage);
+}
+
 resizeAvatar();
 
-function setProgress(value) {
-  progressBar.style.width = value + "%";
+function getBone(name) {
+  try {
+    return currentVRM?.humanoid?.getNormalizedBoneNode(name) || null;
+  } catch (_) {
+    return null;
+  }
 }
 
-function resetAvatar() {
+function prepareBones() {
+  bones = {};
+  baseQuaternions = {};
+
+  for (const name of boneNames) {
+    const bone = getBone(name);
+
+    if (bone) {
+      bones[name] = bone;
+      baseQuaternions[name] = bone.quaternion.clone()
+          }
+  }
+}
+
+/*
+  Rest pose offsets are applied relative to each bone's original
+  quaternion, so the avatar's original rig is preserved.
+*/
+
+const REST_POSE = {
+  leftUpperArm: [0, 0, -0.65],
+  rightUpperArm: [0, 0, 0.65],
+  leftLowerArm: [0, 0, -0.15],
+  rightLowerArm: [0, 0, 0.15]
+};
+
+let targetPose = {};
+let gestureEndTime = 0;
+
+function setBoneTarget(name, x = 0, y = 0, z = 0) {
+  if (!bones[name]) return;
+
+  targetPose[name] = new THREE.Quaternion()
+    .setFromEuler(new THREE.Euler(x, y, z));
+}
+
+function resetPose() {
+  targetPose = {};
+
+  for (const name of Object.keys(bones)) {
+    targetPose[name] = new THREE.Quaternion();
+  }
+
+  for (const [name, rotation] of Object.entries(REST_POSE)) {
+    setBoneTarget(name, ...rotation);
+  }
+}
+
+function applyPose(blend = 0.12) {
+  for (const name of Object.keys(bones)) {
+    const bone = bones[name];
+    const base = baseQuaternions[name];
+    const offset = targetPose[name];
+
+    if (!bone || !base || !offset) continue;
+
+    const target = base.clone().multiply(offset);
+    bone.quaternion.slerp(target, blend);
+  }
+}
+
+function setGesture(name, duration = 2500) {
+  resetPose();
+  action = name;
+  actionStarted = clock.elapsedTime;
+  gestureEndTime = actionStarted + duration;
+
+  if (name === "thinking") {
+    setBoneTarget("rightUpperArm", 0, 0, -1.0);
+    setBoneTarget("rightLowerArm", -0.8, 0, -0.4);
+    setBoneTarget("rightHand", -0.3, 0, 0);
+    setBoneTarget("head", 0.12, 0, 0);
+
+  } else if (name === "namaste") {
+    setBoneTarget("leftUpperArm", 0, 0, -1.2);
+    setBoneTarget("rightUpperArm", 0, 0, 1.2);
+    setBoneTarget("leftLowerArm", -1.0, 0, 0);
+    setBoneTarget("rightLowerArm", -1.0, 0, 0);
+
+  } else if (name === "wave") {
+    setBoneTarget("rightUpperArm", 0, 0, 1.1);
+    setBoneTarget("rightLowerArm", 0, 0, -0.5);
+    setBoneTarget("rightHand", 0, 0, 0.35);
+
+  } else if (name === "explain") {
+    setBoneTarget("leftUpperArm", 0, 0, -0.8);
+    setBoneTarget("rightUpperArm", 0, 0, 0.8);
+    setBoneTarget("leftLowerArm", -0.4, 0, 0);
+    setBoneTarget("rightLowerArm", -0.4, 0, 0);
+
+  } else if (name === "thumb") {
+    setBoneTarget("rightUpperArm", 0, 0, 0.7);
+    setBoneTarget("rightLowerArm", -0.8, 0, 0);
+    setBoneTarget("rightThumbProximal", 0, 0, -0.7);
+
+  } else if (name === "dance") {
+    setBoneTarget("leftUpperArm", 0, 0, -1.0);
+    setBoneTarget("rightUpperArm", 0, 0, 1.0);
+    setBoneTarget("spine", 0.15, 0, 0);
+
+  } else if (name === "idle") {
+    resetPose();
+  }
+}
+
+function updateAvatarGestures() {
   if (!currentVRM) return;
 
-  scene.remove(currentVRM.scene);
+  const now = clock.elapsedTime;
 
-  currentVRM = null;
-  initialLeftArm = null;
-  initialRightArm = null;
+  if (action !== "idle" && now >= gestureEndTime) {
+    action = "idle";
+    resetPose();
+  }
+
+  applyPose(0.12);
 }
 
-async function loadVRM(arrayBuffer) {
-  try {
-    setStatus("Loading character...");
-    setProgress(20);
+function updateAvatarExpression() {
+  if (!currentVRM?.expressionManager) return;
 
-    const gltf = await new Promise((resolve, reject) => {
-      loader.parse(
-        arrayBuffer,
-        "",
-        resolve,
-        reject
-      );
-    });
+  const manager = currentVRM.expressionManager;
 
-    const vrm = gltf.userData.vrm;
+  if (avatarState === "speaking") {
+    speakingPhase += 0.18;
 
-    if (!vrm) {
-      throw new Error("The selected file is not a supported VRM.");
-    }
+    const mouth = Math.abs(Math.sin(speakingPhase)) * 0.65;
 
-    resetAvatar();
-
-    currentVRM = vrm;
-
-    currentVRM.scene.rotation.y = Math.PI;
-    defaultY = Math.PI;
-
-    scene.add(currentVRM.scene);
-
-    const bounds = new THREE.Box3().setFromObject(
-      currentVRM.scene
-    );
-
-    const size = bounds.getSize(new THREE.Vector3());
-    const center = bounds.getCenter(new THREE.Vector3());
-
-    currentVRM.scene.position.x -= center.x;
-    currentVRM.scene.position.z -= center.z;
-    currentVRM.scene.position.y -= bounds.min.y;
-
-    const height = Math.max(size.y, 1);
-
-    camera.position.set(
-      0,
-      height * 0.55,
-      height * 2.5
-    );
-
-    camera.lookAt(
-      0,
-      height * 0.5,
-      0
-    );
-
-    const humanoid = currentVRM.humanoid;
-
-    if (humanoid) {
-      const leftArm = humanoid.getNormalizedBoneNode(
-        "leftUpperArm"
-      );
-
-      const rightArm = humanoid.getNormalizedBoneNode(
-        "rightUpperArm"
-      );
-
-      if (leftArm) {
-        initialLeftArm = leftArm.rotation.clone();
-      }
-
-      if (rightArm) {
-        initialRightArm = rightArm.rotation.clone();
-      }
-    }
-
-    setProgress(100);
-    setStatus("Jyotirvani is ready!");
-
-  } catch (error) {
-    console.error("VRM loading error:", error);
-
-    setStatus(
-      "Character loading failed. Check the VRM file and console."
-    );
-
-    setProgress(0);
+    manager.setValue("aa", mouth);
+    manager.setValue("ih", mouth * 0.3);
+  } else {
+    manager.setValue("aa", 0);
+    manager.setValue("ih", 0);
   }
 }
 
-window.addEventListener("jyotirvani:upload", event => {
-  loadVRM(event.detail.buffer);
-});
+function initializeAvatarControls() {
+  if (!currentVRM) return;
 
-async function loadDefaultAvatar() {
-  try {
-    setStatus("Downloading default character...");
-    setProgress(5);
-
-    const response = await fetch("/avatar.vrm");
-
-    if (!response.ok) {
-      throw new Error("Default avatar file not found.");
-    }
-
-    const buffer = await response.arrayBuffer();
-
-    setProgress(40);
-
-    await loadVRM(buffer);
-
-  } catch (error) {
-    console.error("Default avatar error:", error);
-
-    setStatus(
-      "Default character unavailable. Use Upload VRM."
-    );
-
-    setProgress(0);
-  }
+  prepareBones();
+  resetPose();
+  setStatus("Avatar ready");
 }
-
-window.addEventListener("jyotirvani:gesture", event => {
-  currentGesture = event.detail.gesture;
-  gestureStart = performance.now();
-});
-
-function animate() {
-  requestAnimationFrame(animate);
-
-  const delta = clock.getDelta();
-  const elapsed = clock.elapsedTime;
-
-  if (currentVRM) {
-    currentVRM.update(delta);
-
-    const humanoid = currentVRM.humanoid;
-
-    const head = humanoid.getNormalizedBoneNode("head");
-
-    const leftArm = humanoid.getNormalizedBoneNode(
-      "leftUpperArm"
-    );
-
-    const rightArm = humanoid.getNormalizedBoneNode(
-      "rightUpperArm"
-    );
-
-    if (head) {
-      head.rotation.y =
-        Math.sin(elapsed * 0.6) * 0.05;
-
-      head.rotation.x =
-        Math.sin(elapsed * 0.8) * 0.025;
-    }
-
-    const actionTime =
-      (performance.now() - gestureStart) / 1000;
-
-    if (currentGesture && actionTime > 3) {
-      currentGesture = "";
-    }
-
-    if (leftArm && initialLeftArm) {
-      leftArm.rotation.copy(initialLeftArm);
-    }
-
-    if (rightArm && initialRightArm) {
-      rightArm.rotation.copy(initialRightArm);
-    }
-
-    if (currentGesture) {
-      if (currentGesture === "namaste") {
-        if (leftArm) leftArm.rotation.z -= 0.8;
-        if (rightArm) rightArm.rotation.z += 0.8;
-      }
-
-      if (currentGesture === "wave") {
-        if (rightArm) {
-          rightArm.rotation.z += 1.3;
-          rightArm.rotation.x +=
-            Math.sin(actionTime * 8) * 0.35;
-        }
-      }
-
-      if (currentGesture === "explain") {
-        if (rightArm) rightArm.rotation.z += 0.8;
-        if (leftArm) leftArm.rotation.z -= 0.4;
-      }
-
-      if (currentGesture === "thumb") {
-        if (rightArm) rightArm.rotation.z += 1.0;
-      }
-
-      if (currentGesture === "dance") {
-        if (rightArm) rightArm.rotation.z += 1.1;
-        if (leftArm) leftArm.rotation.z -= 1.1;
-
-        if (head) {
-          head.rotation.y +=
-            Math.sin(actionTime * 5) * 0.2;
-        }
-      }
-
-      if (currentGesture === "turn") {
-        currentVRM.scene.rotation.y =
-          defaultY + (actionTime / 3) * Math.PI * 2;
-      } else {
-        currentVRM.scene.rotation.y = defaultY;
-      }
-
-    } else {
-      currentVRM.scene.rotation.y +=
-        (defaultY - currentVRM.scene.rotation.y) * 0.08;
-    }
-
-    const expressions = currentVRM.expressionManager;
-
-    if (expressions) {
-      const speaking =
-        window.speechSynthesis &&
-        window.speechSynthesis.speaking;
-
-      const mouthValue = speaking
-        ? 0.1 + Math.abs(Math.sin(elapsed * 12)) * 0.45
-        : 0;
-
-      try {
-        expressions.setValue("aa", mouthValue);
-      } catch (error) {
-        // Some VRM characters do not support this expression.
-      }
-    }
-  }
-
-  renderer.render(scene, camera);
-}
-
-animate();
-loadDefaultAvatar();
-
-</script>
-
-</body>
-</html>
+      
