@@ -8,9 +8,7 @@
 <title>JYOTIRVANI AI</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -76,8 +74,12 @@ main {
   position: relative;
   height: 570px;
   min-height: 380px;
-  background:
-    radial-gradient(ellipse at 50% 45%, #273c59 0%, #111a2b 55%, #0b101b 100%);
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    #273c59 0%,
+    #111a2b 55%,
+    #0b101b 100%
+  );
   overflow: hidden;
 }
 
@@ -123,13 +125,8 @@ button:disabled {
   cursor: not-allowed;
 }
 
-.secondary {
-  background: #29384f;
-}
-
-.danger {
-  background: #8a3844;
-}
+.secondary { background: #29384f; }
+.danger { background: #8a3844; }
 
 .chat-panel {
   display: flex;
@@ -218,9 +215,7 @@ button:disabled {
   outline: none;
 }
 
-#messageInput:focus {
-  border-color: #64c8f3;
-}
+#messageInput:focus { border-color: #64c8f3; }
 
 .controls {
   display: flex;
@@ -228,9 +223,7 @@ button:disabled {
   margin-top: 10px;
 }
 
-.controls button {
-  flex: 1;
-}
+.controls button { flex: 1; }
 
 .small-note {
   margin-top: 10px;
@@ -245,30 +238,22 @@ button:disabled {
     padding: 10px;
   }
 
-  #stage {
-    height: 470px;
-  }
+  #stage { height: 470px; }
 
-  .chat-panel {
-    min-height: 550px;
-  }
+  .chat-panel { min-height: 550px; }
 
-  #messages {
-    max-height: 350px;
-  }
+  #messages { max-height: 350px; }
 }
 </style>
 </head>
 
 <body>
-
 <header>
   <div class="logo">JYOTIRVANI</div>
   <div class="header-status">AI COMPANION</div>
 </header>
 
 <main>
-
   <section class="panel">
     <div class="stage-heading">
       <h2>3D AVATAR STAGE</h2>
@@ -320,7 +305,6 @@ button:disabled {
       </div>
     </div>
   </section>
-
 </main>
 
 <script type="module">
@@ -440,7 +424,6 @@ function initThree() {
 
     resizeRenderer();
     animate();
-
     setStatus("3D stage ready. Upload a VRM character.");
 
     loadVRM("/avatar.vrm", true);
@@ -460,7 +443,6 @@ function resizeRenderer() {
   if (!width || !height) return;
 
   renderer.setSize(width, height, false);
-
   camera.aspect = width / height;
   camera.updateProjectionMatrix();
 
@@ -500,7 +482,6 @@ function frameAvatar(model) {
 
     const size = box.getSize(new THREE.Vector3());
     avatarHeight = size.y;
-
     const centerAfter = box.getCenter(new THREE.Vector3());
 
     const sphere = box.getBoundingSphere(
@@ -511,6 +492,7 @@ function frameAvatar(model) {
 
     camera.near = 0.01;
     camera.far = Math.max(100, radius * 100);
+
     camera.position.set(
       0,
       centerAfter.y,
@@ -552,7 +534,6 @@ async function loadVRM(source, isDefault = false) {
     );
 
     const gltf = await loader.loadAsync(source);
-
     const newVrm = gltf.userData.vrm;
 
     if (!newVrm) {
@@ -582,6 +563,9 @@ async function loadVRM(source, isDefault = false) {
         }
       }
     });
+
+    // FIX: Turn the avatar 180 degrees to face the camera.
+    vrm.scene.rotation.y = Math.PI;
 
     scene.add(vrm.scene);
     frameAvatar(vrm);
@@ -641,9 +625,12 @@ function animate() {
   const time = performance.now() * 0.001;
 
   if (vrm) {
+    // Keep the 180-degree front-facing direction in every state.
+    const frontFacingRotation = Math.PI;
+
     if (characterState === "idle") {
       vrm.scene.rotation.y =
-        Math.sin(time * 0.5) * 0.025;
+        frontFacingRotation + Math.sin(time * 0.5) * 0.025;
 
       vrm.scene.position.y =
         Math.sin(time * 1.5) * 0.008;
@@ -651,16 +638,15 @@ function animate() {
 
     if (characterState === "thinking") {
       vrm.scene.rotation.y =
-        Math.sin(time * 1.4) * 0.045;
+        frontFacingRotation + Math.sin(time * 1.4) * 0.045;
     }
 
     if (characterState === "speaking") {
       vrm.scene.rotation.y =
-        Math.sin(time * 2.0) * 0.025;
+        frontFacingRotation + Math.sin(time * 2.0) * 0.025;
     }
 
     updateExpressions(delta);
-
     vrm.update(delta);
   }
 
@@ -717,7 +703,6 @@ function speak(text) {
   window.speechSynthesis.cancel();
 
   const utterance = new SpeechSynthesisUtterance(text);
-
   utterance.lang = "en-IN";
   utterance.rate = 1;
   utterance.pitch = 1;
@@ -745,7 +730,6 @@ async function sendMessage(message) {
   if (requestInProgress) return;
 
   const cleanMessage = message.trim();
-
   if (!cleanMessage) return;
 
   requestInProgress = true;
@@ -753,16 +737,13 @@ async function sendMessage(message) {
   thinkingBox.style.display = "block";
 
   addMessage(cleanMessage, "user");
-
   setCharacterState("thinking");
 
   try {
     const reply = await askAI(cleanMessage);
 
     addMessage(reply, "ai");
-
     thinkingBox.style.display = "none";
-
     speak(reply);
 
   } catch (error) {
@@ -787,11 +768,9 @@ document.getElementById("chatForm")
     event.preventDefault();
 
     const message = messageInput.value.trim();
-
     if (!message) return;
 
     messageInput.value = "";
-
     await sendMessage(message);
   });
 
@@ -802,7 +781,6 @@ document.getElementById("uploadButton")
 
 fileInput.addEventListener("change", async () => {
   const file = fileInput.files?.[0];
-
   if (!file) return;
 
   if (currentObjectURL) {
@@ -812,7 +790,6 @@ fileInput.addEventListener("change", async () => {
   currentObjectURL = URL.createObjectURL(file);
 
   await loadVRM(currentObjectURL);
-
   fileInput.value = "";
 });
 
@@ -834,6 +811,7 @@ function setupVoiceRecognition() {
     setStatus(
       "Voice recognition is unavailable in this browser. Try Chrome."
     );
+
     voiceButton.disabled = true;
     return;
   }
@@ -884,6 +862,7 @@ voiceButton.addEventListener("click", () => {
     window.speechSynthesis?.cancel();
     speaking = false;
     recognition.start();
+
   } catch (error) {
     console.error(error);
     setStatus("Could not start microphone. Try again.");
@@ -902,8 +881,8 @@ document.getElementById("stopButton")
 
     speaking = false;
     listening = false;
-    setCharacterState("idle");
 
+    setCharacterState("idle");
     voiceButton.textContent = "🎙 Start Voice";
     setStatus("Voice stopped.");
   });
@@ -914,6 +893,5 @@ setupVoiceRecognition();
 initThree();
 
 </script>
-
 </body>
 </html>
