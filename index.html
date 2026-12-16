@@ -3,867 +3,661 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#050b18">
 <title>JYOTIRVANI AI</title>
 
 <style>
 *{box-sizing:border-box}
-
-body{
- margin:0;
- background:#050b18;
- color:#eaf5ff;
- font-family:Arial,Helvetica,sans-serif;
- overflow:hidden;
-}
-
-header{
- height:58px;
- display:flex;
- align-items:center;
- justify-content:space-between;
- padding:0 16px;
- border-bottom:1px solid #16314d;
- background:#081426;
-}
-
-.logo{
- color:#58dfff;
- font-size:19px;
- font-weight:bold;
- letter-spacing:2px;
-}
-
-.status{
- font-size:11px;
- color:#8ba9c7;
-}
-
-main{
- height:calc(100dvh - 58px);
- display:flex;
- flex-direction:column;
-}
-
-.stage{
- position:relative;
- flex:1;
- min-height:220px;
- overflow:hidden;
- background:
- radial-gradient(ellipse at 50% 65%,#102c4c 0%,#081426 45%,#050b18 80%);
-}
-
-#avatarCanvas{
- width:100%;
- height:100%;
- display:block;
-}
-
-.avatarHint{
- position:absolute;
- top:14px;
- left:0;
- right:0;
- text-align:center;
- color:#79cbe8;
- font-size:12px;
- pointer-events:none;
-}
-
-.stageButtons{
- position:absolute;
- bottom:12px;
- left:0;
- right:0;
- display:flex;
- justify-content:center;
- gap:8px;
- flex-wrap:wrap;
-}
-
-button{
- border:1px solid #24628a;
- border-radius:9px;
- background:#10263e;
- color:#eaf5ff;
- padding:10px 14px;
- font-size:12px;
- cursor:pointer;
-}
-
-button:active{background:#17466b}
-button:disabled{opacity:.5}
-
-.primary{
- background:#087da5;
- border-color:#36cfff;
- color:white;
- font-weight:bold;
-}
-
-.panel{
- height:43%;
- min-height:230px;
- max-height:380px;
- display:flex;
- flex-direction:column;
- background:#081426;
- border-top:1px solid #163b5a;
-}
-
-.panelHead{
- display:flex;
- justify-content:space-between;
- align-items:center;
- padding:10px 14px;
- border-bottom:1px solid #18334e;
- font-size:12px;
- color:#70d9ff;
-}
-
-#chatlog{
- flex:1;
- overflow-y:auto;
- padding:12px;
- display:flex;
- flex-direction:column;
- gap:9px;
-}
-
-.msg{
- max-width:88%;
- padding:10px 12px;
- border-radius:12px;
- font-size:13px;
- line-height:1.45;
- overflow-wrap:anywhere;
- white-space:pre-wrap;
-}
-
-.user{
- align-self:flex-end;
- background:#10466b;
-}
-
-.ai{
- align-self:flex-start;
- background:#142943;
- border:1px solid #1c4668;
-}
-
-.sys{
- align-self:center;
- color:#ffbd72;
- font-size:11px;
-}
-
-.composer{
- display:flex;
- gap:7px;
- padding:10px;
- border-top:1px solid #18334e;
-}
-
-#typedMessage{
- flex:1;
- min-width:0;
- background:#0b1c30;
- color:white;
- border:1px solid #285070;
- border-radius:9px;
- padding:11px;
- font-size:14px;
- outline:none;
-}
-
-#typedMessage:focus{border-color:#36cfff}
-
-.footer{
- padding:5px 10px 9px;
- text-align:center;
- font-size:10px;
- color:#7892aa;
-}
-
-input[type=file]{display:none}
-
-@media(min-width:750px){
- main{flex-direction:row}
- .stage{height:100%;min-height:0}
- .panel{
-  width:370px;
-  height:100%;
-  max-height:none;
-  min-height:0;
-  border-top:0;
-  border-left:1px solid #163b5a;
- }
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#05070d;color:white;font-family:Arial,sans-serif}
+#stage{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,#172238 0%,#090e19 48%,#03050a 100%)}
+canvas{display:block;width:100%;height:100%}
+#topbar{position:fixed;top:15px;right:15px;z-index:5;display:flex;gap:9px}
+.uiBtn{border:1px solid #64748b88;background:#101827dd;color:white;padding:11px 15px;border-radius:12px;font-size:14px;cursor:pointer;backdrop-filter:blur(12px)}
+.uiBtn:active{transform:scale(.96)}
+#brand{position:fixed;top:18px;left:18px;z-index:3;font-size:13px;letter-spacing:3px;color:#a8c9ff;opacity:.8}
+#settings{position:fixed;right:0;top:0;bottom:0;width:min(360px,90vw);z-index:10;background:#0c1322f5;border-left:1px solid #ffffff22;padding:22px;overflow-y:auto;transform:translateX(105%);transition:transform .3s ease;backdrop-filter:blur(20px)}
+#settings.open{transform:translateX(0)}
+#settings h2{font-size:21px;margin:8px 0 22px}
+#settings h3{font-size:14px;color:#a9c9ff;margin:24px 0 10px}
+#settings label{display:block;font-size:13px;color:#cbd5e1;margin:12px 0 6px}
+#settings input,#settings textarea,#settings select{width:100%;background:#182235;color:white;border:1px solid #34445f;border-radius:9px;padding:11px;font-size:14px}
+#settings textarea{min-height:75px;resize:vertical}
+.action{width:100%;margin-top:9px;padding:12px;border:1px solid #425879;border-radius:10px;background:#172944;color:white;font-size:14px;cursor:pointer}
+.action.primary{background:#2454a0;border-color:#4c83d8}
+.action:active{transform:scale(.98)}
+#chatlog{height:150px;overflow:auto;background:#080e19;border:1px solid #26344a;border-radius:10px;padding:10px;font-size:12px;line-height:1.5;white-space:pre-wrap}
+#status{font-size:12px;color:#9db8df;margin-top:12px;min-height:18px}
+#closeSettings{float:right}
+#hint{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);font-size:11px;color:#8fa2bd;opacity:.45;pointer-events:none}
+@media(max-width:600px){
+ #brand{font-size:11px;letter-spacing:2px}
+ .uiBtn{padding:10px 12px;font-size:12px}
 }
 </style>
-
-<script type="importmap">
-{
- "imports":{
-  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
-  "@pixiv/three-vrm":"https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.2.0/lib/three-vrm.module.js"
- }
-}
-</script>
 </head>
 
 <body>
+<div id="stage"></div>
+<div id="brand">JYOTIRVANI</div>
 
-<header>
- <div class="logo">JYOTIRVANI</div>
- <div class="status" id="status">SYSTEM READY</div>
-</header>
+<div id="topbar">
+ <button class="uiBtn" id="fullscreen">⛶ Full Screen</button>
+ <button class="uiBtn" id="settingsBtn">⚙ Settings</button>
+</div>
 
-<main>
+<aside id="settings">
+ <button class="uiBtn" id="closeSettings">✕</button>
+ <h2>JYOTIRVANI Settings</h2>
 
- <section class="stage" id="stage">
-  <canvas id="avatarCanvas"></canvas>
+ <h3>AVATAR</h3>
+ <label>Load or change VRM character</label>
+ <input type="file" id="vrmFile" accept=".vrm">
 
-  <div class="avatarHint" id="avatarHint">
-   Load your VRM avatar to begin
-  </div>
+ <h3>VOICE ASSISTANT</h3>
+ <button class="action primary" id="voiceBtn">🎙 Start Voice Assistant</button>
+ <button class="action" id="stopVoice">Stop Listening</button>
 
-  <div class="stageButtons">
-   <button onclick="document.getElementById('vrmFile').click()">LOAD VRM</button>
-   <button id="relaxBtn">RELAX</button>
-   <button id="resetBtn">RESET VIEW</button>
-  </div>
- </section>
+ <label>Voice language</label>
+ <select id="language">
+  <option value="en-IN">English (India)</option>
+  <option value="en-US">English (US)</option>
+  <option value="hi-IN">Hindi</option>
+ </select>
 
- <section class="panel">
+ <h3>TEXT CHAT</h3>
+ <div id="chatlog">JYOTIRVANI is ready.</div>
+ <label>Write a message</label>
+ <textarea id="message" placeholder="Type your message here..."></textarea>
+ <button class="action primary" id="sendBtn">Send Message</button>
 
-  <div class="panelHead">
-   <span>AI CONVERSATION</span>
-   <span id="mode">IDLE</span>
-  </div>
+ <h3>CHARACTER MOVEMENTS</h3>
+ <button class="action" id="spinBtn">↻ 360° Spin</button>
+ <button class="action" id="danceBtn">✦ Dance-like Turn</button>
+ <button class="action" id="flipBtn">★ Experimental Flip</button>
+ <button class="action" id="resetBtn">Reset to Natural Idle</button>
 
-  <div id="chatlog">
-   <div class="msg ai">
-    Hello! I am JYOTIRVANI. Load your avatar and press START to begin.
-   </div>
-  </div>
+ <div id="status">Loading character...</div>
+</aside>
 
-  <div class="composer">
-   <input id="typedMessage" type="text"
-    placeholder="Type your message..." autocomplete="off">
-   <button id="textSend" class="primary">SEND</button>
-  </div>
-
-  <div class="composer" style="border-top:0;padding-top:0">
-   <button id="startBtn" class="primary" style="flex:1">
-    START VOICE
-   </button>
-   <button id="stopBtn" style="flex:1">
-    STOP
-   </button>
-  </div>
-
-  <div class="footer">
-   Keep this page open while using voice. Microphone permission and internet are required.
-  </div>
-
- </section>
-
-</main>
-
-<input type="file" id="vrmFile" accept=".vrm">
+<div id="hint">JYOTIRVANI AI</div>
 
 <script type="module">
+import * as THREE from "https://esm.sh/three@0.160.0";
+import {GLTFLoader} from "https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader.js";
+import {VRMLoaderPlugin,VRMUtils} from "https://esm.sh/@pixiv/three-vrm@3.0.0";
 
-import * as THREE from "three";
-import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
-import {VRMLoaderPlugin,VRMUtils} from "@pixiv/three-vrm";
+const stage=document.getElementById("stage");
+const statusEl=document.getElementById("status");
+const chatlog=document.getElementById("chatlog");
 
-/* -------------------------
-   BASIC APP STATE
--------------------------- */
-
-const $=id=>document.getElementById(id);
-
-let active=false;
-let thinking=false;
-let audioSpeaking=false;
+let scene,camera,renderer,clock,vrm=null;
 let recognition=null;
-let recognitionStarting=false;
-
-let finalBuffer="";
-let interimBuffer="";
-let conversationHistory=[];
-let lastAnswer="";
-
-let vrm=null;
-let mixer=null;
-let clock=new THREE.Clock();
-
-let headBone=null;
-let chestBone=null;
-let leftArm=null;
-let rightArm=null;
-
-let idleTime=0;
-let thinkTime=0;
-let mouthValue=0;
-let blinkValue=0;
+let listening=false;
+let speaking=false;
+let thinking=false;
+let currentState="idle";
+let gestureStart=0;
+let nextGesture=0;
+let gestureSeed=0;
+let specialMotion=null;
+let specialStart=0;
+let specialDuration=0;
+let avatarRoot=null;
+let bones={};
+let baseRotations={};
 let blinkTimer=0;
-let nextBlink=3;
+let blinkAmount=0;
+let mouthAmount=0;
+let lastTime=0;
+let animationTime=0;
 
-const status=(message)=>{
- $("status").textContent=message;
-};
+const boneNames=[
+ "hips","spine","chest","upperChest","neck","head",
+ "leftShoulder","rightShoulder",
+ "leftUpperArm","rightUpperArm",
+ "leftLowerArm","rightLowerArm",
+ "leftHand","rightHand",
+ "leftUpperLeg","rightUpperLeg",
+ "leftLowerLeg","rightLowerLeg",
+ "leftFoot","rightFoot"
+];
 
-function setMode(value){
- $("mode").textContent=value;
+function setStatus(text){statusEl.textContent=text}
+
+function setup(){
+ scene=new THREE.Scene();
+ scene.background=null;
+
+ camera=new THREE.PerspectiveCamera(30,innerWidth/innerHeight,.1,100);
+ camera.position.set(0,1.25,4.8);
+
+ renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+ renderer.setSize(innerWidth,innerHeight);
+ renderer.outputColorSpace=THREE.SRGBColorSpace;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;
+ renderer.toneMappingExposure=1.1;
+ stage.appendChild(renderer.domElement);
+
+ const hemi=new THREE.HemisphereLight(0xd9e8ff,0x35405a,2.0);
+ scene.add(hemi);
+
+ const key=new THREE.DirectionalLight(0xffffff,2.2);
+ key.position.set(2,4,5);
+ scene.add(key);
+
+ const rim=new THREE.DirectionalLight(0x6699ff,2.0);
+ rim.position.set(-3,2,-4);
+ scene.add(rim);
+
+ const floor=new THREE.Mesh(
+  new THREE.CircleGeometry(1.8,64),
+  new THREE.MeshBasicMaterial({color:0x192b45,transparent:true,opacity:.35})
+ );
+ floor.rotation.x=-Math.PI/2;
+ floor.position.y=-.015;
+ scene.add(floor);
+
+ clock=new THREE.Clock();
+
+ window.addEventListener("resize",()=>{
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+ });
+
+ loadVRM("/avatar.vrm");
+ animate();
 }
 
-function setThinking(value){
- thinking=value;
- setMode(value?"THINKING":audioSpeaking?"SPEAKING":"IDLE");
-}
-
-/* -------------------------
-   CHAT DISPLAY
--------------------------- */
-
-function addMsg(message,type="ai"){
- const el=document.createElement("div");
- el.className="msg "+type;
- el.textContent=message;
- $("chatlog").appendChild(el);
- $("chatlog").scrollTop=$("chatlog").scrollHeight;
-}
-
-/* -------------------------
-   THREE.JS SCENE
--------------------------- */
-
-const canvas=$("avatarCanvas");
-
-const renderer=new THREE.WebGLRenderer({
- canvas,
- antialias:true,
- alpha:true
-});
-
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
-renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.setClearColor(0x000000,0);
-
-const scene=new THREE.Scene();
-
-const camera=new THREE.PerspectiveCamera(30,1,0.1,100);
-camera.position.set(0,1.45,3.5);
-
-scene.add(new THREE.HemisphereLight(0xffffff,0x233c60,2));
-
-const keyLight=new THREE.DirectionalLight(0xffffff,2.2);
-keyLight.position.set(1,3,4);
-scene.add(keyLight);
-
-const blueLight=new THREE.PointLight(0x26bfff,2,8);
-blueLight.position.set(-2,1,2);
-scene.add(blueLight);
-
-function resize(){
- const w=canvas.clientWidth;
- const h=canvas.clientHeight;
- if(!w||!h)return;
-
- renderer.setSize(w,h,false);
- camera.aspect=w/h;
- camera.updateProjectionMatrix();
-}
-
-new ResizeObserver(resize).observe(canvas);
-resize();
-
-/* -------------------------
-   VRM LOADING
--------------------------- */
-
-async function loadVRM(file){
-
- if(!file)return;
-
- status("LOADING AVATAR...");
- $("avatarHint").textContent="Loading your avatar...";
+async function loadVRM(url){
+ setStatus("Loading VRM character...");
+ const loader=new GLTFLoader();
+ loader.register(parser=>new VRMLoaderPlugin(parser));
 
  try{
-  const loader=new GLTFLoader();
-  loader.register(parser=>new VRMLoaderPlugin(parser));
-
-  const url=URL.createObjectURL(file);
   const gltf=await loader.loadAsync(url);
-  URL.revokeObjectURL(url);
+  const newVrm=gltf.userData.vrm;
 
-  const newVRM=gltf.userData.vrm;
+  if(!newVrm)throw new Error("This file is not a supported VRM model.");
 
-  if(!newVRM)throw new Error("This file does not contain a valid VRM avatar.");
+  VRMUtils.removeUnnecessaryVertices(gltf.scene);
+  VRMUtils.combineSkeletons(gltf.scene);
+  VRMUtils.combineMorphs(gltf.scene);
 
   if(vrm){
    scene.remove(vrm.scene);
    VRMUtils.deepDispose(vrm.scene);
   }
 
-  vrm=newVRM;
-  VRMUtils.rotateVRM0(vrm);
+  vrm=newVrm;
+  avatarRoot=vrm.scene;
+  scene.add(avatarRoot);
 
-  scene.add(vrm.scene);
+  avatarRoot.rotation.set(0,0,0);
+  avatarRoot.position.set(0,0,0);
 
-  const box=new THREE.Box3().setFromObject(vrm.scene);
-  const height=box.max.y-box.min.y;
+  bones={};
+  baseRotations={};
 
-  if(height>0){
-   const scale=1.55/height;
-   vrm.scene.scale.setScalar(scale);
-   vrm.scene.position.y=-box.min.y*scale;
+  for(const name of boneNames){
+   const node=vrm.humanoid.getNormalizedBoneNode(name);
+   if(node){
+    bones[name]=node;
+    baseRotations[name]=node.quaternion.clone();
+   }
   }
 
-  const humanoid=vrm.humanoid;
-
-  headBone=humanoid.getNormalizedBoneNode("head");
-  chestBone=humanoid.getNormalizedBoneNode("chest")||
-            humanoid.getNormalizedBoneNode("spine");
-  leftArm=humanoid.getNormalizedBoneNode("leftUpperArm");
-  rightArm=humanoid.getNormalizedBoneNode("rightUpperArm");
-
-  $("avatarHint").textContent="";
-  status("AVATAR LOADED");
-  addMsg("Your VRM avatar is ready.","sys");
-
+  frameAvatar();
+  currentState="idle";
+  specialMotion=null;
+  setStatus("Character loaded. JYOTIRVANI is ready.");
  }catch(error){
   console.error(error);
-  status("AVATAR ERROR");
-  $("avatarHint").textContent="Could not load this VRM file";
-  addMsg(error.message||"Avatar loading failed.","sys");
+  setStatus("Could not load character: "+error.message);
  }
 }
 
-$("vrmFile").addEventListener("change",e=>{
- loadVRM(e.target.files[0]);
-});
+function frameAvatar(){
+ if(!vrm)return;
+ const box=new THREE.Box3().setFromObject(vrm.scene);
+ const size=box.getSize(new THREE.Vector3());
+ const center=box.getCenter(new THREE.Vector3());
 
-/* -------------------------
-   AVATAR EXPRESSIONS
--------------------------- */
+ vrm.scene.position.y=-box.min.y;
 
-function setExpression(name,value){
- if(!vrm?.expressionManager)return;
+ const height=Math.max(size.y,1);
+ const distance=height/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)))*1.25;
+
+ camera.position.set(0,height*.48,distance);
+ camera.lookAt(0,height*.48,0);
+}
+
+function setState(state){
+ currentState=state;
+ gestureStart=animationTime;
+ nextGesture=animationTime+1.5+Math.random()*2.5;
+ gestureSeed=Math.random()*100;
+}
+
+function smooth(a,b,t){
+ t=THREE.MathUtils.clamp(t,0,1);
+ return a+(b-a)*(t*t*(3-2*t));
+}
+
+function wave(t,frequency=1){
+ return Math.sin(t*frequency);
+}
+
+function poseBone(name,x=0,y=0,z=0,weight=1){
+ const bone=bones[name];
+ const base=baseRotations[name];
+ if(!bone||!base)return;
+
+ const offset=new THREE.Quaternion().setFromEuler(
+  new THREE.Euler(x*weight,y*weight,z*weight,"XYZ")
+ );
+ bone.quaternion.copy(base).multiply(offset);
+}
+
+function resetBones(){
+ for(const name of boneNames){
+  const bone=bones[name],base=baseRotations[name];
+  if(bone&&base)bone.quaternion.copy(base);
+ }
+}
+
+function randomGesture(){
+ gestureSeed=Math.random()*100;
+ nextGesture=animationTime+2+Math.random()*3.5;
+}
+
+function updateIdle(t){
+ const b=Math.sin(t*1.15);
+ const slow=Math.sin(t*.55);
+ const sway=Math.sin(t*.72);
+
+ poseBone("spine",.025*b,0,.025*sway);
+ poseBone("chest",.018*b,0,.018*sway);
+ poseBone("upperChest",.012*b,0,.012*sway);
+ poseBone("neck",.018*Math.sin(t*.8),.025*Math.sin(t*.45),0);
+ poseBone("head",.025*Math.sin(t*.65),.045*Math.sin(t*.4),.018*Math.sin(t*.7));
+
+ poseBone("leftShoulder",0,0,.025*Math.sin(t*.8));
+ poseBone("rightShoulder",0,0,-.025*Math.sin(t*.8));
+
+ poseBone("leftUpperArm",.025*b,0,.035*sway);
+ poseBone("rightUpperArm",-.025*b,0,-.035*sway);
+
+ poseBone("hips",0,.018*sway,.012*sway);
+ poseBone("leftUpperLeg",.012*Math.sin(t*.6),0,0);
+ poseBone("rightUpperLeg",-.012*Math.sin(t*.6),0,0);
+
+ if(t>nextGesture){
+  const choice=Math.floor(Math.random()*4);
+  if(choice===0){
+   poseBone("head",-.08,0,.05,.8);
+  }else if(choice===1){
+   poseBone("leftUpperArm",-.08,0,.12,.8);
+   poseBone("leftLowerArm",-.08,0,0,.8);
+  }else if(choice===2){
+   poseBone("rightUpperArm",-.08,0,-.12,.8);
+   poseBone("rightLowerArm",-.08,0,0,.8);
+  }else{
+   poseBone("head",.035,.07,0,.8);
+  }
+  randomGesture();
+ }
+}
+
+function updateThinking(t){
+ const pulse=Math.sin(t*1.1);
+ poseBone("spine",-.045+.012*pulse,0,0);
+ poseBone("chest",-.025,0,0);
+ poseBone("head",-.12+.025*pulse,.10*Math.sin(t*.5),.07);
+ poseBone("neck",.035,0,0);
+
+ poseBone("rightUpperArm",-.72,0,-.38);
+ poseBone("rightLowerArm",-1.05,0,.2);
+ poseBone("rightHand",-.15,0,.1);
+
+ poseBone("leftUpperArm",-.12,0,.10);
+ poseBone("leftLowerArm",-.12,0,0);
+
+ if(t>nextGesture){
+  poseBone("head",-.04,.13,.10,.8);
+  randomGesture();
+ }
+}
+
+function updateListening(t){
+ const b=Math.sin(t*1.4);
+ poseBone("spine",.012*b,0,0);
+ poseBone("head",-.035,.035*Math.sin(t*.55),.025*Math.sin(t*.8));
+ poseBone("neck",.02*b,0,0);
+ poseBone("leftUpperArm",-.035,0,.04);
+ poseBone("rightUpperArm",-.035,0,-.04);
+
+ if(t>nextGesture){
+  poseBone("head",-.07,.025,.025,.8);
+  randomGesture();
+ }
+}
+
+function updateSpeaking(t){
+ const beat=Math.sin(t*3.3);
+ const beat2=Math.sin(t*2.1+.8);
+ const cycle=Math.floor(t/1.7)%6;
+
+ poseBone("spine",.025*beat,0,.025*Math.sin(t*1.2));
+ poseBone("chest",.035*beat,0,0);
+ poseBone("upperChest",.02*beat2,0,0);
+ poseBone("neck",.025*beat,0,0);
+ poseBone("head",.035*Math.sin(t*2.2),.06*Math.sin(t*1.1),.025*Math.sin(t*1.7));
+
+ if(cycle===0){
+  poseBone("leftUpperArm",-.45,0,.42);
+  poseBone("leftLowerArm",-.38,0,.1);
+  poseBone("leftHand",-.1,0,.05);
+  poseBone("rightUpperArm",-.10,0,-.10);
+ }else if(cycle===1){
+  poseBone("rightUpperArm",-.50,0,-.42);
+  poseBone("rightLowerArm",-.35,0,-.1);
+  poseBone("rightHand",-.1,0,-.05);
+  poseBone("leftUpperArm",-.10,0,.10);
+ }else if(cycle===2){
+  poseBone("leftUpperArm",-.48,0,.48);
+  poseBone("rightUpperArm",-.48,0,-.48);
+  poseBone("leftLowerArm",-.18,0,.1);
+  poseBone("rightLowerArm",-.18,0,-.1);
+ }else if(cycle===3){
+  poseBone("leftUpperArm",-.25,0,.20);
+  poseBone("rightUpperArm",-.25,0,-.20);
+  poseBone("leftLowerArm",-.45,0,.1);
+  poseBone("rightLowerArm",-.45,0,-.1);
+ }else if(cycle===4){
+  poseBone("rightUpperArm",-.68,0,-.25);
+  poseBone("rightLowerArm",-.60,0,0);
+  poseBone("leftUpperArm",-.08,0,.08);
+ }else{
+  poseBone("leftUpperArm",-.62,0,.28);
+  poseBone("leftLowerArm",-.45,0,0);
+  poseBone("rightUpperArm",-.10,0,-.08);
+ }
+
+ poseBone("hips",0,.015*Math.sin(t*1.3),.012*Math.sin(t*1.6));
+}
+
+function updateSpecial(t){
+ if(!specialMotion)return false;
+ const p=THREE.MathUtils.clamp((t-specialStart)/specialDuration,0,1);
+ const smoothP=p*p*(3-2*p);
+
+ if(specialMotion==="spin"){
+  avatarRoot.rotation.y=smoothP*Math.PI*2;
+  poseBone("spine",.02*Math.sin(p*Math.PI*4),0,0);
+ }
+ if(specialMotion==="dance"){
+  avatarRoot.rotation.y=Math.sin(p*Math.PI*2)*.7;
+  poseBone("spine",.06*Math.sin(p*Math.PI*6),0,.12*Math.sin(p*Math.PI*4));
+  poseBone("leftUpperArm",-.8*Math.abs(Math.sin(p*Math.PI*4)),0,.5);
+  poseBone("rightUpperArm",-.8*Math.abs(Math.cos(p*Math.PI*4)),0,-.5);
+  poseBone("leftLowerArm",-.5,0,0);
+  poseBone("rightLowerArm",-.5,0,0);
+  poseBone("hips",0,0,.08*Math.sin(p*Math.PI*8));
+ }
+ if(specialMotion==="flip"){
+  // Experimental whole-character rotation, not a true acrobatic animation.
+  avatarRoot.rotation.x=Math.sin(smoothP*Math.PI)*Math.PI*2;
+  avatarRoot.position.y=Math.sin(p*Math.PI)*.45;
+ }
+ if(p>=1){
+  specialMotion=null;
+  avatarRoot.rotation.set(0,0,0);
+  avatarRoot.position.y=0;
+  setState("idle");
+  resetBones();
+ }
+ return true;
+}
+
+function updateExpressions(t,dt){
+ if(!vrm||!vrm.expressionManager)return;
+
+ blinkTimer-=dt;
+ if(blinkTimer<=0){
+  blinkAmount=1;
+  blinkTimer=2.5+Math.random()*4;
+ }
+ blinkAmount=Math.max(0,blinkAmount-dt*7);
 
  try{
-  vrm.expressionManager.setValue(name,value);
- }catch{}
+  vrm.expressionManager.setValue("blink",blinkAmount);
+  vrm.expressionManager.setValue("aa",speaking?(.12+.35*Math.abs(Math.sin(t*9))):0);
+ }catch(e){}
 }
-
-function animateFace(delta){
-
- if(!vrm)return;
-
- blinkTimer+=delta;
-
- if(blinkTimer>nextBlink){
-  blinkValue=1;
-  nextBlink=blinkTimer+2.5+Math.random()*3;
- }
-
- blinkValue=Math.max(0,blinkValue-delta*7);
-
- setExpression("blink",blinkValue);
-
- if(audioSpeaking){
-  mouthValue=0.12+
-   Math.abs(Math.sin(performance.now()/90))*0.48+
-   Math.abs(Math.sin(performance.now()/170))*0.18;
- }else{
-  mouthValue=Math.max(0,mouthValue-delta*4);
- }
-
- setExpression("aa",Math.min(1,mouthValue));
-}
-
-/* -------------------------
-   IDLE / THINKING MOVEMENT
--------------------------- */
-
-function animateAvatar(delta){
-
- idleTime+=delta;
-
- if(!vrm)return;
-
- const breath=Math.sin(idleTime*1.4)*0.018;
- const gentle=Math.sin(idleTime*.55)*0.035;
-
- if(headBone){
-  headBone.rotation.y=gentle;
-
-  if(thinking){
-   thinkTime+=delta;
-   headBone.rotation.x=-0.10+
-    Math.sin(thinkTime*1.2)*0.035;
-   headBone.rotation.z=Math.sin(thinkTime*.8)*0.055;
-  }else{
-   headBone.rotation.x=Math.sin(idleTime*.8)*0.018;
-   headBone.rotation.z=Math.sin(idleTime*.5)*0.012;
-  }
- }
-
- if(chestBone){
-  chestBone.rotation.x=breath;
-  if(thinking){
-   chestBone.rotation.x+=0.025;
-  }
- }
-
- if(leftArm){
-  leftArm.rotation.z=0.04+Math.sin(idleTime*.7)*.015;
- }
-
- if(rightArm){
-  rightArm.rotation.z=-0.04-Math.sin(idleTime*.7)*.015;
- }
-
- animateFace(delta);
- vrm.update(delta);
-}
-
-/* -------------------------
-   RENDER LOOP
--------------------------- */
 
 function animate(){
  requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.05);
+ animationTime+=dt;
 
- const delta=Math.min(clock.getDelta(),.05);
+ if(vrm){
+  vrm.update(dt);
+  resetBones();
 
- animateAvatar(delta);
+  if(specialMotion){
+   updateSpecial(animationTime);
+  }else{
+   const elapsed=animationTime-gestureStart;
+   if(currentState==="idle")updateIdle(elapsed);
+   if(currentState==="thinking")updateThinking(elapsed);
+   if(currentState==="listening")updateListening(elapsed);
+   if(currentState==="speaking")updateSpeaking(elapsed);
+  }
+
+  updateExpressions(animationTime,dt);
+ }
  renderer.render(scene,camera);
 }
 
-animate();
+function appendChat(who,text){
+ chatlog.textContent+=(chatlog.textContent?"\n\n":"")+who+": "+text;
+ chatlog.scrollTop=chatlog.scrollHeight;
+}
 
-/* -------------------------
-   CAMERA CONTROLS
--------------------------- */
+async function askAI(message){
+ if(!message.trim())return;
 
-$("resetBtn").onclick=()=>{
- camera.position.set(0,1.45,3.5);
- camera.lookAt(0,1.35,0);
-};
-
-$("relaxBtn").onclick=()=>{
- thinking=false;
- setMode(audioSpeaking?"SPEAKING":"IDLE");
- status("RELAXED");
-};
-
-/* -------------------------
-   GEMINI BACKEND
--------------------------- */
-
-async function submitText(text){
-
- text=String(text||"").trim();
- if(!text)return;
-
- addMsg(text,"user");
-
- finalBuffer="";
- interimBuffer="";
-
- if(recognition){
-  try{recognition.stop()}catch{}
- }
-
- setThinking(true);
- status("JYOTIRVANI IS THINKING...");
+ appendChat("YOU",message);
+ document.getElementById("message").value="";
+ thinking=true;
+ speaking=false;
+ setState("thinking");
 
  try{
-
   const response=await fetch("/api/chat",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({
-    message:text,
-    history:conversationHistory.slice(-10)
-   })
+   body:JSON.stringify({message})
   });
 
-  const data=await response.json().catch(()=>({}));
-
   if(!response.ok){
-   throw new Error(data.error||"AI request failed.");
+   const err=await response.text();
+   throw new Error(err||"AI server error");
   }
 
-  const reply=String(data.reply||"").trim();
+  const data=await response.json();
+  const answer=data.reply||data.response||data.text||
+   data.output_text||data.message||
+   data.output?.[0]?.content?.[0]?.text;
 
-  if(!reply){
-   throw new Error("The AI returned an empty response.");
-  }
+  if(!answer)throw new Error("The server returned no answer.");
 
-  conversationHistory.push(
-   {role:"user",text},
-   {role:"model",text:reply}
-  );
-
-  conversationHistory=conversationHistory.slice(-20);
-
-  lastAnswer=reply;
-  addMsg(reply,"ai");
-
-  setThinking(false);
-
-  speakReply(reply);
-
+  appendChat("JYOTIRVANI",answer);
+  thinking=false;
+  speak(answer);
  }catch(error){
-
   console.error(error);
-
-  setThinking(false);
-  audioSpeaking=false;
-
-  status("AI ERROR");
-  addMsg(error.message||"Something went wrong.","sys");
-
-  restartListening();
+  thinking=false;
+  speaking=false;
+  setState("idle");
+  appendChat("SYSTEM","Could not get a response: "+error.message);
  }
 }
 
-/* -------------------------
-   TEXT TO SPEECH
--------------------------- */
-
-function speakReply(text){
-
+function speak(text){
  if(!("speechSynthesis" in window)){
-  status("Reply received. Speech unavailable.");
-  audioSpeaking=false;
-  restartListening();
+  setStatus("Speech synthesis is not supported in this browser.");
+  setState("idle");
   return;
  }
 
  speechSynthesis.cancel();
-
  const utterance=new SpeechSynthesisUtterance(text);
-
- utterance.lang="en-IN";
+ utterance.lang=document.getElementById("language").value;
  utterance.rate=1;
  utterance.pitch=1;
+ utterance.volume=1;
 
- audioSpeaking=true;
- setMode("SPEAKING");
- status("JYOTIRVANI IS SPEAKING...");
+ utterance.onstart=()=>{
+  speaking=true;
+  thinking=false;
+  setState("speaking");
+ };
 
  utterance.onend=()=>{
-  audioSpeaking=false;
-  setMode("IDLE");
-  status(active?"LISTENING — SAY SEND":"READY");
-  restartListening();
+  speaking=false;
+  setState(listening?"listening":"idle");
+  if(listening&&recognition){
+   setTimeout(()=>{try{recognition.start()}catch(e){}},500);
+  }
  };
 
  utterance.onerror=()=>{
-  audioSpeaking=false;
-  setMode("IDLE");
-  restartListening();
+  speaking=false;
+  setState(listening?"listening":"idle");
  };
 
  speechSynthesis.speak(utterance);
 }
 
-/* -------------------------
-   SPEECH RECOGNITION
--------------------------- */
-
-function restartListening(){
-
- if(!active||audioSpeaking||thinking||!recognition)return;
-
- try{
-  recognition.start();
- }catch{}
-}
-
-function startSpeechRecognition(){
-
- const SpeechRecognition=
-  window.SpeechRecognition||
-  window.webkitSpeechRecognition;
-
+function startVoice(){
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SpeechRecognition){
-  throw new Error("Speech recognition is not supported in this browser. Try Chrome.");
+  setStatus("Voice recognition is not supported. Try Chrome on Android.");
+  return;
  }
 
  if(recognition){
-  try{recognition.stop()}catch{}
+  try{recognition.stop()}catch(e){}
  }
 
  recognition=new SpeechRecognition();
-
+ recognition.lang=document.getElementById("language").value;
  recognition.continuous=true;
- recognition.interimResults=true;
- recognition.lang="en-IN";
+ recognition.interimResults=false;
 
  recognition.onstart=()=>{
-  recognitionStarting=true;
-  status("LISTENING — FINISH WITH SEND");
+  listening=true;
+  setStatus("Listening...");
+  if(!speaking&&!thinking)setState("listening");
  };
 
- recognition.onresult=event=>{
-
-  let newlyFinal="";
-
+ recognition.onresult=(event)=>{
+  let finalText="";
   for(let i=event.resultIndex;i<event.results.length;i++){
-
-   const result=event.results[i];
-   const transcript=result[0].transcript;
-
-   if(result.isFinal){
-    newlyFinal+=transcript+" ";
-   }else{
-    interimBuffer=transcript;
-   }
+   if(event.results[i].isFinal)finalText+=event.results[i][0].transcript+" ";
   }
-
-  if(newlyFinal){
-   finalBuffer+=" "+newlyFinal;
-
-   const match=finalBuffer.match(/\bSEND\b[\s.!?]*$/i);
-
-   if(match){
-    const message=finalBuffer
-     .replace(/\bSEND\b[\s.!?]*$/i,"")
-     .trim();
-
-    finalBuffer="";
-    interimBuffer="";
-
-    if(message){
-     submitText(message);
-    }
-   }
+  finalText=finalText.trim();
+  if(finalText&&!speaking&&!thinking){
+   try{recognition.stop()}catch(e){}
+   askAI(finalText);
   }
  };
 
- recognition.onerror=event=>{
-  console.log("Speech recognition:",event.error);
-
-  if(event.error==="not-allowed"){
-   status("MICROPHONE PERMISSION DENIED");
-   active=false;
-  }
+ recognition.onerror=(event)=>{
+  setStatus("Voice recognition: "+event.error);
  };
 
  recognition.onend=()=>{
-  recognitionStarting=false;
-
-  if(active&&!audioSpeaking&&!thinking){
-   setTimeout(()=>{
-    restartListening();
-   },400);
+  if(listening&&!speaking&&!thinking){
+   setTimeout(()=>{try{recognition.start()}catch(e){}},500);
   }
  };
 
- recognition.start();
-}
-
-/* -------------------------
-   START / STOP
--------------------------- */
-
-async function start(){
-
- if(active)return;
-
- $("startBtn").disabled=true;
- status("STARTING...");
-
- try{
-
-  if(!navigator.mediaDevices?.getUserMedia){
-   throw new Error("Open JYOTIRVANI using HTTPS.");
-  }
-
-  const stream=await navigator.mediaDevices.getUserMedia({
-   audio:true
-  });
-
-  stream.getTracks().forEach(track=>track.stop());
-
-  active=true;
-
-  startSpeechRecognition();
-
-  status("LISTENING — SAY SEND");
-
- }catch(error){
-
-  console.error(error);
-
-  active=false;
-  status("START FAILED");
-  addMsg(error.message||"Could not start voice.","sys");
-
- }finally{
-
-  $("startBtn").disabled=false;
-
+ try{recognition.start()}catch(e){
+  setStatus("Could not start microphone. Please try again.");
  }
 }
 
-function stopSession(){
-
- active=false;
- audioSpeaking=false;
- thinking=false;
-
+function stopVoice(){
+ listening=false;
  if(recognition){
-  try{
-   recognition.onend=null;
-   recognition.stop();
-  }catch{}
-
-  recognition=null;
+  try{recognition.stop()}catch(e){}
  }
-
- if("speechSynthesis" in window){
-  speechSynthesis.cancel();
- }
-
- mouthValue=0;
- setMode("IDLE");
- setExpression("aa",0);
-
- status("SESSION STOPPED");
+ if(speechSynthesis)speechSynthesis.cancel();
+ speaking=false;
+ thinking=false;
+ setState("idle");
+ setStatus("Voice assistant stopped.");
 }
 
-$("startBtn").onclick=start;
-$("stopBtn").onclick=stopSession;
-
-/* -------------------------
-   TEXT INPUT
--------------------------- */
-
-$("textSend").onclick=()=>{
- const message=$("typedMessage").value.trim();
-
- if(!message)return;
-
- $("typedMessage").value="";
- submitText(message);
+document.getElementById("sendBtn").onclick=()=>{
+ askAI(document.getElementById("message").value);
 };
 
-$("typedMessage").addEventListener("keydown",event=>{
- if(event.key==="Enter"){
-  event.preventDefault();
-  $("textSend").click();
+document.getElementById("message").addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!e.shiftKey){
+  e.preventDefault();
+  askAI(e.target.value);
  }
 });
 
+document.getElementById("voiceBtn").onclick=startVoice;
+document.getElementById("stopVoice").onclick=stopVoice;
+
+document.getElementById("vrmFile").onchange=e=>{
+ const file=e.target.files[0];
+ if(file){
+  const url=URL.createObjectURL(file);
+  loadVRM(url);
+ }
+};
+
+document.getElementById("settingsBtn").onclick=()=>{
+ document.getElementById("settings").classList.add("open");
+};
+document.getElementById("closeSettings").onclick=()=>{
+ document.getElementById("settings").classList.remove("open");
+};
+
+document.getElementById("fullscreen").onclick=async()=>{
+ try{
+  if(!document.fullscreenElement)await document.documentElement.requestFullscreen();
+  else await document.exitFullscreen();
+ }catch(e){setStatus("Full screen is unavailable.");}
+};
+
+function startSpecial(name,duration){
+ if(!vrm){setStatus("Load the character first.");return;}
+ specialMotion=name;
+ specialStart=animationTime;
+ specialDuration=duration;
+ setState("special");
+}
+
+document.getElementById("spinBtn").onclick=()=>startSpecial("spin",4);
+document.getElementById("danceBtn").onclick=()=>startSpecial("dance",7);
+document.getElementById("flipBtn").onclick=()=>startSpecial("flip",3.5);
+document.getElementById("resetBtn").onclick=()=>{
+ specialMotion=null;
+ avatarRoot?.rotation.set(0,0,0);
+ if(avatarRoot)avatarRoot.position.y=0;
+ resetBones();
+ setState("idle");
+};
+
+setup();
 </script>
 </body>
 </html>
