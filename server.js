@@ -12,42 +12,28 @@ app.use(express.json({ limit: "2mb" }));
 app.use(express.static(__dirname));
 
 function extractReply(data) {
-  if (typeof data.output_text === "string") {
-    return data.output_text;
-  }
+  if (typeof data.output_text === "string") return data.output_text;
+  if (typeof data.text === "string") return data.text;
+  if (typeof data.reply === "string") return data.reply;
 
-  if (typeof data.text === "string") {
-    return data.text;
-  }
+  const items = Array.isArray(data.outputs)
+    ? data.outputs
+    : Array.isArray(data.output)
+      ? data.output
+      : [];
 
-  if (typeof data.reply === "string") {
-    return data.reply;
-  }
-
-  if (Array.isArray(data.outputs)) {
-    return data.outputs
-      .flatMap(item => item.content || [])
-      .map(item => item.text || "")
-      .filter(Boolean)
-      .join("\n");
-  }
-
-  if (Array.isArray(data.output)) {
-    return data.output
-      .flatMap(item => item.content || [])
-      .map(item => item.text || "")
-      .filter(Boolean)
-      .join("\n");
-  }
-
-  return "";
+  return items
+    .flatMap(item => item.content || [])
+    .map(item => item.text || "")
+    .filter(Boolean)
+    .join("\n");
 }
 
 app.post("/api/chat", async (req, res) => {
   try {
     const message = req.body?.message;
 
-    if (!message || typeof message !== "string") {
+    if (typeof message !== "string" || !message.trim()) {
       return res.status(400).json({
         error: "Please provide a message."
       });
@@ -71,7 +57,7 @@ app.post("/api/chat", async (req, res) => {
         },
         body: JSON.stringify({
           model: "gemini-3.5-flash-lite",
-          input: message,
+          input: message.trim(),
           store: false
         })
       }
@@ -81,7 +67,6 @@ app.post("/api/chat", async (req, res) => {
 
     if (!response.ok) {
       console.error("Gemini API error:", data);
-
       return res.status(response.status).json({
         error: data.error?.message || "AI service request failed."
       });
@@ -90,8 +75,7 @@ app.post("/api/chat", async (req, res) => {
     const reply = extractReply(data);
 
     if (!reply) {
-      console.error("Unexpected Gemini response:", data);
-
+      console.error("Empty or unexpected Gemini response:", data);
       return res.status(502).json({
         error: "The AI returned an empty response."
       });
@@ -115,7 +99,7 @@ app.get("/health", (req, res) => {
   });
 });
 
-app.get("*", (req, res) => {
+app.get("/{*splat}", (req, res) => {
   res.sendFile(path.join(__dirname, "index.html"));
 });
 
