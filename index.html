@@ -18,161 +18,261 @@ body {
 
 header {
   height: 58px;
-  padding: 10px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #111827;
+  padding: 0 16px;
+  background: #101827;
+  border-bottom: 1px solid #26364b;
 }
 
 header h2 {
   margin: 0;
-  color: #b9caff;
-  font-size: 18px;
-}
-
-button {
-  border: 0;
-  border-radius: 8px;
-  padding: 11px 14px;
-  background: #315ee8;
-  color: white;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-button:disabled {
-  opacity: .5;
-  cursor: not-allowed;
-}
-
-button:active { transform: scale(.98); }
-
-.controls {
-  display: flex;
-  gap: 8px;
-  padding: 10px;
-  flex-wrap: wrap;
+  color: #9fe2ff;
+  font-size: 19px;
+  letter-spacing: 1px;
 }
 
 #main {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr);
-  gap: 12px;
-  padding: 12px;
-  height: calc(100vh - 58px);
+  grid-template-columns: minmax(0, 1fr) 340px;
+  height: calc(100dvh - 58px);
+  min-height: 400px;
 }
 
 #stage {
   position: relative;
-  min-height: 350px;
+  min-width: 0;
   overflow: hidden;
-  border: 1px solid #29354d;
-  border-radius: 14px;
-  background: radial-gradient(ellipse at center, #202c49, #080b14 75%);
+  background: radial-gradient(ellipse at center, #1b2d43, #080d18 75%);
 }
 
-#stage canvas {
-  position: absolute;
-  inset: 0;
-  display: block;
+#avatarCanvas {
   width: 100%;
   height: 100%;
+  display: block;
 }
 
-#status {
+#stageStatus {
   position: absolute;
   left: 12px;
-  right: 12px;
   bottom: 12px;
-  padding: 9px;
-  text-align: center;
-  font-size: 13px;
-  color: #c9d7ff;
-  background: #080b14bb;
-  border-radius: 8px;
-  pointer-events: none;
   z-index: 2;
+  color: #c0d5e8;
+  background: #07101dcc;
+  padding: 8px 11px;
+  border-radius: 8px;
+  font-size: 12px;
+  max-width: calc(100% - 24px);
 }
 
-#chat {
+#avatarLoader {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
   display: flex;
   flex-direction: column;
-  min-height: 0;
-  border: 1px solid #29354d;
-  border-radius: 14px;
-  background: #111827;
+  justify-content: center;
+  align-items: center;
+  padding: 25px;
+  background: radial-gradient(ellipse at center, #1d3552, #080d18);
+  text-align: center;
+}
+
+#avatarLoader.hidden { display: none; }
+
+.loader-title {
+  font-size: 25px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  color: #9fe2ff;
+  margin-bottom: 12px;
+}
+
+.loader-subtitle {
+  color: #c0d5e8;
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+
+.progress-track {
+  width: 100%;
+  max-width: 330px;
+  height: 13px;
+  border-radius: 20px;
+  background: #26374c;
   overflow: hidden;
+  border: 1px solid #54708c;
+}
+
+#avatarProgress {
+  width: 0%;
+  height: 100%;
+  border-radius: 20px;
+  background: linear-gradient(90deg, #269bd5, #9feaff);
+  transition: width .18s ease;
+}
+
+#progressPercent {
+  margin-top: 13px;
+  font-size: 21px;
+  font-weight: bold;
+}
+
+#progressMessage {
+  margin-top: 10px;
+  color: #a9c5dc;
+  font-size: 12px;
+  max-width: 300px;
+}
+
+#stageControls {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  gap: 7px;
+  z-index: 3;
+}
+
+button, .uploadLabel {
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 13px;
+  background: #176b9b;
+  color: white;
+  font-weight: bold;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+button:disabled { opacity: .5; }
+
+#chatPanel {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: #0d1522;
+  border-left: 1px solid #26364b;
+}
+
+#chatHeader {
+  padding: 15px;
+  border-bottom: 1px solid #26364b;
+  color: #9fe2ff;
+  font-weight: bold;
 }
 
 #messages {
   flex: 1;
   overflow-y: auto;
-  padding: 14px;
+  padding: 13px;
 }
 
 .message {
-  padding: 11px;
+  padding: 11px 12px;
+  border-radius: 12px;
   margin-bottom: 10px;
-  border-radius: 10px;
-  line-height: 1.5;
+  max-width: 95%;
+  font-size: 14px;
+  line-height: 1.45;
   overflow-wrap: anywhere;
-  white-space: pre-wrap;
 }
 
-.user { background: #263d75; }
-.bot { background: #202b3d; }
+.userMessage {
+  background: #174d70;
+  margin-left: auto;
+}
+
+.aiMessage {
+  background: #202d40;
+  margin-right: auto;
+}
 
 #chatControls {
   padding: 12px;
-  border-top: 1px solid #29354d;
+  border-top: 1px solid #26364b;
+}
+
+#inputRow {
+  display: flex;
+  gap: 7px;
 }
 
 #messageInput {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   padding: 12px;
   border-radius: 8px;
-  border: 1px solid #46536b;
-  background: #080b14;
+  border: 1px solid #40536a;
+  background: #111e2e;
   color: white;
-  margin-bottom: 9px;
-  font-size: 15px;
+  outline: none;
 }
 
-#chatButtons {
+#voiceRow {
   display: flex;
   gap: 8px;
+  margin-top: 9px;
+}
+
+#voiceStatus {
+  color: #a9c5dc;
+  font-size: 12px;
+  margin-top: 9px;
+}
+
+#gestureControls {
+  display: flex;
   flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 12px;
+  border-top: 1px solid #26364b;
 }
 
-#voiceButton.active { background: #14804a; }
-
-#stage:fullscreen {
-  width: 100vw;
-  height: 100vh;
-  min-height: 100vh;
-  border: 0;
-  border-radius: 0;
-  background: #080b14;
+#gestureControls button {
+  flex: 1;
+  min-width: 65px;
+  background: #263b55;
 }
 
-#stage:fullscreen #status { display: none; }
+#fileInput { display: none; }
 
-@media(max-width: 700px) {
+#fullscreenMode:fullscreen {
+  background: #080d18;
+}
+
+#fullscreenMode:fullscreen #main {
+  height: 100dvh;
+  display: block;
+}
+
+#fullscreenMode:fullscreen header,
+#fullscreenMode:fullscreen #chatPanel,
+#fullscreenMode:fullscreen #stageControls,
+#fullscreenMode:fullscreen #stageStatus {
+  display: none;
+}
+
+#fullscreenMode:fullscreen #stage {
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 700px) {
   #main {
-    display: flex;
-    flex-direction: column;
-    height: auto;
-    min-height: calc(100vh - 58px);
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(250px, 52%) minmax(200px, 48%);
   }
 
-  #stage {
-    height: 58vh;
-    min-height: 360px;
-    flex-shrink: 0;
+  #chatPanel {
+    border-left: 0;
+    border-top: 1px solid #26364b;
   }
 
-  #chat { min-height: 380px; }
+  #gestureControls button {
+    padding: 9px 7px;
+  }
 }
 </style>
 
@@ -181,753 +281,609 @@ button:active { transform: scale(.98); }
   "imports": {
     "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-    "@pixiv/three-vrm": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.0.0/lib/three-vrm.module.js"
+    "@pixiv/three-vrm": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.0.0/lib/three-vrm.module.min.js"
   }
 }
 </script>
 </head>
 
 <body>
+<div id="fullscreenMode">
 
 <header>
   <h2>JYOTIRVANI AI</h2>
-  <button id="fullscreenButton">Full Screen</button>
+  <span style="font-size:11px;color:#a9c5dc">AI COMPANION</span>
 </header>
 
-<div class="controls">
-  <button id="uploadButton">Upload VRM</button>
-  <button id="reloadButton">Reload Character</button>
-  <input id="vrmFile" type="file" accept=".vrm" hidden>
-</div>
-
-<main id="main">
+<div id="main">
 
   <section id="stage">
-    <div id="status">Starting Jyotirvani...</div>
+
+    <canvas id="avatarCanvas"></canvas>
+
+    <div id="avatarLoader">
+      <div class="loader-title">JYOTIRVANI</div>
+      <div class="loader-subtitle">Preparing your 3D companion...</div>
+
+      <div class="progress-track">
+        <div id="avatarProgress"></div>
+      </div>
+
+      <div id="progressPercent">0%</div>
+      <div id="progressMessage">Connecting to character file...</div>
+    </div>
+
+    <div id="stageControls">
+      <label class="uploadLabel" for="fileInput">Upload VRM</label>
+      <input id="fileInput" type="file" accept=".vrm">
+      <button id="reloadAvatar">Reload</button>
+      <button id="fullscreenButton">Full screen</button>
+    </div>
+
+    <div id="stageStatus">Starting Jyotirvani...</div>
+
   </section>
 
-  <section id="chat">
+  <section id="chatPanel">
+    <div id="chatHeader">Conversation with Jyotirvani</div>
+
     <div id="messages">
-      <div class="message bot">
-        Hello! I am Jyotirvani. How can I help you?
+      <div class="message aiMessage">
+        Namaste! I am Jyotirvani. How can I help you today?
       </div>
     </div>
 
     <div id="chatControls">
-      <input
-        id="messageInput"
-        type="text"
-        placeholder="Ask Jyotirvani something..."
-      >
-
-      <div id="chatButtons">
+      <div id="inputRow">
+        <input id="messageInput" type="text"
+          placeholder="Type your message...">
         <button id="sendButton">Send</button>
-        <button id="voiceButton">Start Listening</button>
-        <button id="stopButton">Stop Voice</button>
       </div>
+
+      <div id="voiceRow">
+        <button id="voiceButton">Start speaking</button>
+        <button id="stopVoiceButton">Stop voice</button>
+      </div>
+
+      <div id="voiceStatus">Voice assistant is ready.</div>
+    </div>
+
+    <div id="gestureControls">
+      <button data-gesture="namaste">Namaste</button>
+      <button data-gesture="wave">Wave</button>
+      <button data-gesture="explain">Explain</button>
+      <button data-gesture="thumbs">Thumbs up</button>
+      <button data-gesture="dance">Dance</button>
+      <button data-gesture="turn">Turn</button>
     </div>
   </section>
 
-</main>
-
-<!-- CHAT AND VOICE SYSTEM -->
-
-<script>
-(() => {
-  "use strict";
-
-  const $ = id => document.getElementById(id);
-
-  const messages = $("messages");
-  const input = $("messageInput");
-
-  let recognition = null;
-  let microphoneEnabled = false;
-  let recognitionActive = false;
-  let processing = false;
-  let speaking = false;
-  let restartTimer = null;
-  let currentUtterance = null;
-
-  function addMessage(text, type) {
-    const div = document.createElement("div");
-    div.className = "message " + type;
-    div.textContent = text;
-    messages.appendChild(div);
-    messages.scrollTop = messages.scrollHeight;
-    return div;
-  }
-
-  function avatarEvent(name, detail = {}) {
-    window.dispatchEvent(
-      new CustomEvent("jyotirvani:" + name, { detail })
-    );
-  }
-
-  function stopRecognition() {
-    if (!recognition || !recognitionActive) return;
-
-    try {
-      recognition.stop();
-    } catch (error) {
-      console.log(error);
-    }
-  }
-
-  function startListening() {
-    if (!microphoneEnabled || !recognition) return;
-    if (recognitionActive || processing || speaking) return;
-
-    clearTimeout(restartTimer);
-
-    try {
-      recognition.start();
-    } catch (error) {
-      console.log("Recognition start:", error);
-    }
-  }
-
-  function restartListeningLater() {
-    if (!microphoneEnabled) return;
-
-    clearTimeout(restartTimer);
-
-    restartTimer = setTimeout(() => {
-      startListening();
-    }, 1000);
-  }
-
-  function stopSpeech() {
-    speaking = false;
-    currentUtterance = null;
-
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
-
-    avatarEvent("state", { state: "idle" });
-  }
-
-  function speakReply(reply) {
-    if (!("speechSynthesis" in window)) {
-      if (microphoneEnabled) restartListeningLater();
-      return;
-    }
-
-    window.speechSynthesis.cancel();
-
-    const utterance = new SpeechSynthesisUtterance(reply);
-
-    utterance.lang = "en-IN";
-    utterance.rate = 1;
-    utterance.pitch = 1;
-
-    currentUtterance = utterance;
-
-    utterance.onstart = () => {
-      if (currentUtterance !== utterance) return;
-
-      speaking = true;
-      avatarEvent("state", { state: "speaking" });
-      stopRecognition();
-    };
-
-    utterance.onend = () => {
-      if (currentUtterance !== utterance) return;
-
-      speaking = false;
-      currentUtterance = null;
-
-      avatarEvent("state", { state: "idle" });
-
-      if (microphoneEnabled) restartListeningLater();
-    };
-
-    utterance.onerror = () => {
-      if (currentUtterance !== utterance) return;
-
-      speaking = false;
-      currentUtterance = null;
-
-      avatarEvent("state", { state: "idle" });
-
-      if (microphoneEnabled) restartListeningLater();
-    };
-
-    window.speechSynthesis.speak(utterance);
-  }
-
-  function detectGesture(text) {
-    const value = text.toLowerCase();
-
-    if (/\b(namaste|namaskar|greet me)\b/.test(value)) {
-      avatarEvent("gesture", { name: "namaste" });
-    } else if (/\b(wave|waving|say hello with your hand)\b/.test(value)) {
-      avatarEvent("gesture", { name: "wave" });
-    } else if (/\b(point|pointing)\b/.test(value)) {
-      avatarEvent("gesture", { name: "point" });
-    } else if (/\b(thumbs up|thumbsup)\b/.test(value)) {
-      avatarEvent("gesture", { name: "thumbsup" });
-    } else if (/\b(dance|dancing)\b/.test(value)) {
-      avatarEvent("gesture", { name: "dance" });
-    } else if (/\b(turn around|turn 360|rotate)\b/.test(value)) {
-      avatarEvent("gesture", { name: "turn" });
-    }
-  }
-
-  async function sendMessage(messageOverride = null) {
-    const message = (
-      messageOverride !== null ? messageOverride : input.value
-    ).trim();
-
-    if (!message || processing) return;
-
-    processing = true;
-    input.value = "";
-
-    addMessage(message, "user");
-    detectGesture(message);
-
-    stopSpeech();
-    stopRecognition();
-
-    avatarEvent("state", { state: "thinking" });
-
-    const loading = addMessage(
-      "Jyotirvani is thinking...",
-      "bot"
-    );
-
-    try {
-      const response = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message })
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "The AI request failed.");
-      }
-
-      const reply = data.reply || data.response || data.text;
-
-      if (!reply) {
-        throw new Error("The AI returned an empty response.");
-      }
-
-      loading.remove();
-      addMessage(reply, "bot");
-
-      processing = false;
-      speakReply(reply);
-
-    } catch (error) {
-      loading.remove();
-      processing = false;
-
-      avatarEvent("state", { state: "idle" });
-      addMessage("Error: " + error.message, "bot");
-
-      console.error("Chat error:", error);
-
-      if (microphoneEnabled) restartListeningLater();
-    }
-  }
-
-  $("sendButton").addEventListener("click", () => sendMessage());
-
-  input.addEventListener("keydown", event => {
-    if (event.key === "Enter") sendMessage();
-  });
-
-  const Recognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
-
-  if (Recognition) {
-    recognition = new Recognition();
-
-    recognition.lang = "en-IN";
-    recognition.continuous = true;
-    recognition.interimResults = false;
-    recognition.maxAlternatives = 1;
-
-    recognition.onstart = () => {
-      recognitionActive = true;
-
-      avatarEvent("state", { state: "listening" });
-
-      $("voiceButton").textContent = "Listening ON";
-      $("voiceButton").classList.add("active");
-    };
-
-    recognition.onresult = event => {
-      for (
-        let i = event.resultIndex;
-        i < event.results.length;
-        i++
-      ) {
-        if (event.results[i].isFinal) {
-          const spokenText =
-            event.results[i][0].transcript.trim();
-
-          if (spokenText && !processing && !speaking) {
-            sendMessage(spokenText);
-            break;
-          }
-        }
-      }
-    };
-
-    recognition.onerror = event => {
-      console.log("Voice recognition error:", event.error);
-
-      if (
-        event.error === "not-allowed" ||
-        event.error === "service-not-allowed"
-      ) {
-        microphoneEnabled = false;
-
-        $("voiceButton").textContent = "Start Listening";
-        $("voiceButton").classList.remove("active");
-
-        avatarEvent("state", { state: "idle" });
-
-        addMessage(
-          "Microphone permission was not granted. Please allow microphone access.",
-          "bot"
-        );
-      }
-    };
-
-    recognition.onend = () => {
-      recognitionActive = false;
-
-      if (!speaking && !processing) {
-        avatarEvent("state", { state: "idle" });
-      }
-
-      if (microphoneEnabled && !speaking && !processing) {
-        restartListeningLater();
-      }
-    };
-  }
-
-  $("voiceButton").addEventListener("click", () => {
-    if (!Recognition) {
-      addMessage(
-        "This browser does not support speech recognition. Try Chrome.",
-        "bot"
-      );
-      return;
-    }
-
-    if (microphoneEnabled) return;
-
-    microphoneEnabled = true;
-    $("voiceButton").textContent = "Starting...";
-    $("voiceButton").classList.add("active");
-
-    startListening();
-  });
-
-  $("stopButton").addEventListener("click", () => {
-    microphoneEnabled = false;
-    clearTimeout(restartTimer);
-
-    stopSpeech();
-
-    try {
-      if (recognition) recognition.stop();
-    } catch (error) {
-      console.log(error);
-    }
-
-    recognitionActive = false;
-
-    $("voiceButton").textContent = "Start Listening";
-    $("voiceButton").classList.remove("active");
-
-    avatarEvent("state", { state: "idle" });
-  });
-
-  $("uploadButton").addEventListener("click", () => {
-    $("vrmFile").click();
-  });
-
-  $("vrmFile").addEventListener("change", event => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    if (!file.name.toLowerCase().endsWith(".vrm")) {
-      $("status").textContent = "Please select a .vrm file.";
-      return;
-    }
-
-    window.dispatchEvent(
-      new CustomEvent("jyotirvani:upload", {
-        detail: { file }
-      })
-    );
-
-    event.target.value = "";
-  });
-
-  $("reloadButton").addEventListener("click", () => {
-    window.dispatchEvent(new Event("jyotirvani:reload"));
-  });
-
-  $("fullscreenButton").addEventListener("click", async () => {
-    const stage = $("stage");
-
-    try {
-      if (!document.fullscreenElement) {
-        await stage.requestFullscreen();
-      } else {
-        await document.exitFullscreen();
-      }
-    } catch (error) {
-      $("status").textContent =
-        "Full-screen error: " + error.message;
-    }
-  });
-
-  document.addEventListener("fullscreenchange", () => {
-    $("fullscreenButton").textContent =
-      document.fullscreenElement ? "Exit Full Screen" : "Full Screen";
-
-    window.dispatchEvent(new Event("jyotirvani:resize"));
-  });
-
-})();
-</script>
-
-<!-- 3D AVATAR MODULE -->
+</div>
+</div>
 
 <script type="module">
-const statusBox = document.getElementById("status");
-const stage = document.getElementById("stage");
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { VRMLoaderPlugin } from "@pixiv/three-vrm";
+
+/* -------------------- ELEMENTS -------------------- */
+
+const canvas = document.getElementById("avatarCanvas");
+const statusBox = document.getElementById("stageStatus");
+const loaderScreen = document.getElementById("avatarLoader");
+const progressBar = document.getElementById("avatarProgress");
+const progressPercent = document.getElementById("progressPercent");
+const progressMessage = document.getElementById("progressMessage");
+
+const messages = document.getElementById("messages");
+const messageInput = document.getElementById("messageInput");
+const voiceStatus = document.getElementById("voiceStatus");
 
 function setStatus(message) {
   statusBox.textContent = message;
 }
 
-async function start3D() {
-  let THREE;
-  let GLTFLoader;
-  let VRMLoaderPlugin;
+function setProgress(percent, message) {
+  progressBar.style.width = percent + "%";
+  progressPercent.textContent = percent + "%";
+  progressMessage.textContent = message;
+}
 
-  try {
-    setStatus("Loading 3D engine...");
+/* -------------------- THREE.JS -------------------- */
 
-    THREE = await import("three");
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x080d18);
 
-    const loaderModule =
-      await import("three/addons/loaders/GLTFLoader.js");
+const camera = new THREE.PerspectiveCamera(
+  30,
+  1,
+  0.1,
+  100
+);
+camera.position.set(0, 1.35, 4.5);
 
-    GLTFLoader = loaderModule.GLTFLoader;
+const renderer = new THREE.WebGLRenderer({
+  canvas,
+  antialias: true,
+  alpha: false
+});
 
-    const vrmModule =
-      await import("@pixiv/three-vrm");
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
 
-    VRMLoaderPlugin = vrmModule.VRMLoaderPlugin;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x526078, 2));
 
-    if (!THREE || !GLTFLoader || !VRMLoaderPlugin) {
-      throw new Error("A required 3D library could not be loaded.");
+const keyLight = new THREE.DirectionalLight(0xffffff, 2.3);
+keyLight.position.set(2, 4, 4);
+scene.add(keyLight);
+
+const fillLight = new THREE.DirectionalLight(0x83caff, 1.1);
+fillLight.position.set(-3, 2, 1);
+scene.add(fillLight);
+
+const clock = new THREE.Clock();
+
+let vrm = null;
+let avatarReady = false;
+let headBone = null;
+let leftArm = null;
+let rightArm = null;
+let hipsBone = null;
+let baseCameraDistance = 4.5;
+
+function resizeRenderer() {
+  const width = canvas.clientWidth || 640;
+  const height = canvas.clientHeight || 480;
+
+  renderer.setSize(width, height, false);
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
+}
+
+new ResizeObserver(resizeRenderer).observe(
+  document.getElementById("stage")
+);
+resizeRenderer();
+
+/* -------------------- AVATAR CAMERA -------------------- */
+
+function frameAvatar(character) {
+  const bounds = new THREE.Box3().setFromObject(character.scene);
+  const size = new THREE.Vector3();
+  const center = new THREE.Vector3();
+
+  bounds.getSize(size);
+  bounds.getCenter(center);
+
+  const height = Math.max(size.y, 1.4);
+
+  camera.position.set(
+    center.x,
+    center.y + height * 0.08,
+    center.z + height * 2.25
+  );
+
+  camera.lookAt(
+    center.x,
+    center.y + height * 0.02,
+    center.z
+  );
+
+  baseCameraDistance = camera.position.distanceTo(center);
+}
+
+/* -------------------- LOAD VRM WITH REAL PROGRESS -------------------- */
+
+function loadVRM(source, isDefault = false) {
+  loaderScreen.classList.remove("hidden");
+  setProgress(0, "Connecting to character file...");
+  setStatus("Starting Jyotirvani...");
+
+  const loader = new GLTFLoader();
+
+  loader.register(parser => new VRMLoaderPlugin(parser));
+
+  loader.load(
+    source,
+
+    (gltf) => {
+      try {
+        setProgress(97, "Preparing 3D character...");
+
+        const newVRM = gltf.userData.vrm;
+
+        if (!newVRM) {
+          throw new Error("No VRM character was found in the file.");
+        }
+
+        if (vrm) {
+          scene.remove(vrm.scene);
+          vrm = null;
+        }
+
+        vrm = newVRM;
+        vrm.scene.rotation.y = Math.PI;
+
+        vrm.scene.traverse(object => {
+          if (object.isMesh) {
+            object.frustumCulled = false;
+            object.visible = true;
+          }
+        });
+
+        scene.add(vrm.scene);
+
+        const humanoid = vrm.humanoid;
+
+        headBone = humanoid?.getNormalizedBoneNode("head") || null;
+        leftArm = humanoid?.getNormalizedBoneNode("leftUpperArm") || null;
+        rightArm = humanoid?.getNormalizedBoneNode("rightUpperArm") || null;
+        hipsBone = humanoid?.getNormalizedBoneNode("hips") || null;
+
+        frameAvatar(vrm);
+
+        avatarReady = true;
+
+        setProgress(100, "Jyotirvani is ready!");
+        setStatus("Jyotirvani is ready.");
+
+        setTimeout(() => {
+          loaderScreen.classList.add("hidden");
+        }, 650);
+
+        console.log("VRM loaded successfully", vrm);
+
+      } catch (error) {
+        console.error("Avatar preparation error:", error);
+        setStatus("Avatar preparation failed: " + error.message);
+        setProgress(0, "Could not prepare the character.");
+      }
+    },
+
+    (event) => {
+      if (event.lengthComputable && event.total > 0) {
+        const percent = Math.min(
+          95,
+          Math.round((event.loaded / event.total) * 95)
+        );
+
+        const loadedMB = (event.loaded / 1048576).toFixed(1);
+        const totalMB = (event.total / 1048576).toFixed(1);
+
+        setProgress(
+          percent,
+          `Downloading character... ${loadedMB} / ${totalMB} MB`
+        );
+      } else {
+        progressMessage.textContent = "Downloading character...";
+      }
+    },
+
+    (error) => {
+      console.error("VRM loading error:", error);
+      avatarReady = false;
+
+      setStatus("Character loading failed. Check the connection or VRM file.");
+      setProgress(0, "Avatar could not be loaded. Use Reload to try again.");
     }
+  );
+}
 
-  } catch (error) {
-    console.error("3D library import failed:", error);
+/* -------------------- DEFAULT AVATAR -------------------- */
 
-    setStatus("3D library error: " + error.message);
+loadVRM("/avatar.vrm", true);
+
+document.getElementById("reloadAvatar").addEventListener("click", () => {
+  loadVRM("/avatar.vrm", true);
+});
+
+/* -------------------- UPLOAD AVATAR -------------------- */
+
+document.getElementById("fileInput").addEventListener("change", event => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+
+  const objectURL = URL.createObjectURL(file);
+  loadVRM(objectURL, false);
+
+  setStatus("Loading uploaded character...");
+
+  setTimeout(() => URL.revokeObjectURL(objectURL), 120000);
+});
+
+/* -------------------- GESTURES -------------------- */
+
+let activeGesture = null;
+let gestureStart = 0;
+let gestureDuration = 2200;
+let originalLeftRotation = null;
+let originalRightRotation = null;
+let originalHeadRotation = null;
+let originalHipsRotation = null;
+
+function startGesture(name) {
+  if (!avatarReady || !vrm) {
+    setStatus("Please wait for the avatar to load.");
     return;
   }
 
-  let renderer;
-  let scene;
-  let camera;
-  let clock;
+  activeGesture = name;
+  gestureStart = clock.elapsedTime;
 
-  let currentVRM = null;
-  let uploadedURL = null;
-  let loadingNumber = 0;
+  if (leftArm) originalLeftRotation = leftArm.quaternion.clone();
+  if (rightArm) originalRightRotation = rightArm.quaternion.clone();
+  if (headBone) originalHeadRotation = headBone.quaternion.clone();
+  if (hipsBone) originalHipsRotation = hipsBone.quaternion.clone();
 
-  let avatarState = "idle";
-  let gesture = "idle";
-  let gestureStart = 0;
-  let gestureDuration = 3;
+  gestureDuration = name === "dance" ? 4000 : 2200;
+}
 
-  let elapsed = 0;
-  let nextBlink = 3;
-  let blinkValue = 0;
+document.querySelectorAll("[data-gesture]").forEach(button => {
+  button.addEventListener("click", () => {
+    startGesture(button.dataset.gesture);
+  });
+});
 
-  let spine = null;
-  let neck = null;
-  let head = null;
-  let leftUpper = null;
-  let rightUpper = null;
-  let leftLower = null;
-  let rightLower = null;
+function updateGesture(time) {
+  if (!activeGesture) return;
 
-  let base = {};
+  const t = time - gestureStart;
+  const p = Math.min(t / (gestureDuration / 1000), 1);
+  const wave = Math.sin(t * 5);
 
-  function getBone(humanoid, name) {
-    try {
-      return humanoid.getNormalizedBoneNode(name);
-    } catch {
-      return null;
+  if (activeGesture === "wave" && rightArm) {
+    rightArm.rotation.z = -1.0 + wave * 0.35;
+    rightArm.rotation.x = -0.3;
+  }
+
+  if (activeGesture === "namaste") {
+    if (leftArm) {
+      leftArm.rotation.z = 0.8 + Math.sin(p * Math.PI) * 0.3;
+    }
+    if (rightArm) {
+      rightArm.rotation.z = -0.8 - Math.sin(p * Math.PI) * 0.3;
     }
   }
 
-  function saveRotation(bone) {
-    return bone ? bone.rotation.clone() : null;
+  if (activeGesture === "explain" && rightArm) {
+    rightArm.rotation.z = -0.65 + wave * 0.16;
+    rightArm.rotation.x = -0.4;
   }
 
-  function resetBones() {
-    spine = neck = head = null;
-    leftUpper = rightUpper = null;
-    leftLower = rightLower = null;
-    base = {};
+  if (activeGesture === "thumbs" && rightArm) {
+    rightArm.rotation.z = -0.9;
+    rightArm.rotation.x = -0.3;
   }
 
-  function setupBones(vrm) {
-    resetBones();
-
-    const h = vrm.humanoid;
-
-    spine = getBone(h, "spine");
-    neck = getBone(h, "neck");
-    head = getBone(h, "head");
-
-    leftUpper = getBone(h, "leftUpperArm");
-    rightUpper = getBone(h, "rightUpperArm");
-
-    leftLower = getBone(h, "leftLowerArm");
-    rightLower = getBone(h, "rightLowerArm");
-
-    base.spine = saveRotation(spine);
-    base.neck = saveRotation(neck);
-    base.head = saveRotation(head);
-
-    base.leftUpper = saveRotation(leftUpper);
-    base.rightUpper = saveRotation(rightUpper);
-    base.leftLower = saveRotation(leftLower);
-    base.rightLower = saveRotation(rightLower);
-
-    console.log("VRM skeleton prepared.");
+  if (activeGesture === "dance" && hipsBone) {
+    hipsBone.rotation.y = Math.sin(t * 4) * 0.3;
+    hipsBone.rotation.z = Math.sin(t * 5) * 0.1;
   }
 
-  function createScene() {
-    scene = new THREE.Scene();
+  if (activeGesture === "turn" && vrm) {
+    vrm.scene.rotation.y = Math.PI + p * Math.PI * 2;
+  }
 
-    camera = new THREE.PerspectiveCamera(
-      35,
-      1,
-      0.01,
-      100
-    );
+  if (p >= 1) {
+    if (leftArm && originalLeftRotation) {
+      leftArm.quaternion.copy(originalLeftRotation);
+    }
+    if (rightArm && originalRightRotation) {
+      rightArm.quaternion.copy(originalRightRotation);
+    }
+    if (headBone && originalHeadRotation) {
+      headBone.quaternion.copy(originalHeadRotation);
+    }
+    if (hipsBone && originalHipsRotation) {
+      hipsBone.quaternion.copy(originalHipsRotation);
+    }
 
-    renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      alpha: true,
-      powerPreference: "high-performance"
+    if (vrm && activeGesture === "turn") {
+      vrm.scene.rotation.y = Math.PI;
+    }
+
+    activeGesture = null;
+  }
+}
+
+/* -------------------- IDLE ANIMATION AND LIP SYNC -------------------- */
+
+let speaking = false;
+let speechStartedAt = 0;
+let blinkTimer = 0;
+let blinkAmount = 0;
+let nextBlink = 2.5;
+
+function setMouth(value) {
+  if (!vrm?.expressionManager) return;
+
+  const manager = vrm.expressionManager;
+
+  try {
+    manager.setValue("aa", value);
+    manager.setValue("ih", value * 0.2);
+  } catch (error) {
+    // Some VRM models may not have these expressions.
+  }
+}
+
+function updateFace(delta, time) {
+  if (!vrm) return;
+
+  const manager = vrm.expressionManager;
+
+  if (speaking) {
+    const mouth = 0.15 + Math.abs(Math.sin(time * 13)) * 0.55;
+    setMouth(mouth);
+  } else {
+    setMouth(0);
+  }
+
+  blinkTimer += delta;
+
+  if (blinkTimer >= nextBlink) {
+    blinkAmount = Math.max(0, 1 - (blinkTimer - nextBlink) / 0.16);
+
+    try {
+      manager?.setValue("blink", blinkAmount);
+    } catch (error) {}
+
+    if (blinkTimer > nextBlink + 0.18) {
+      blinkTimer = 0;
+      nextBlink = 2 + Math.random() * 3;
+      blinkAmount = 0;
+    }
+  }
+
+  if (headBone && !activeGesture) {
+    headBone.rotation.y = Math.sin(time * 0.45) * 0.035;
+    headBone.rotation.x = Math.sin(time * 0.7) * 0.018;
+  }
+
+  if (hipsBone && !activeGesture) {
+    hipsBone.position.y += Math.sin(time * 1.8) * 0.00012;
+  }
+}
+
+/* -------------------- RENDER LOOP -------------------- */
+
+function animate() {
+  requestAnimationFrame(animate);
+
+  const delta = Math.min(clock.getDelta(), 0.05);
+  const time = clock.elapsedTime;
+
+  if (vrm) {
+    updateFace(delta, time);
+    updateGesture(time);
+
+    vrm.update(delta);
+  }
+
+  renderer.render(scene, camera);
+}
+
+animate();
+
+/* -------------------- CHAT UI -------------------- */
+
+function addMessage(text, type) {
+  const div = document.createElement("div");
+  div.className = "message " +
+    (type === "user" ? "userMessage" : "aiMessage");
+  div.textContent = text;
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+async function sendMessage(text) {
+  const message = text.trim();
+  if (!message) return;
+
+  addMessage(message, "user");
+  messageInput.value = "";
+
+  document.getElementById("sendButton").disabled = true;
+  voiceStatus.textContent = "Jyotirvani is thinking...";
+
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message })
     });
 
-    renderer.setPixelRatio(
-      Math.min(window.devicePixelRatio || 1, 1.75)
+    if (!response.ok) {
+      throw new Error("AI server returned " + response.status);
+    }
+
+    const data = await response.json();
+
+    if (!data.reply) {
+      throw new Error("No reply received from AI.");
+    }
+
+    addMessage(data.reply, "ai");
+    speakReply(data.reply);
+
+  } catch (error) {
+    console.error("Chat error:", error);
+    addMessage(
+      "I could not connect to the AI right now. Please try again.",
+      "ai"
     );
+    voiceStatus.textContent = "AI connection error.";
+    restartListeningIfNeeded();
+  } finally {
+    document.getElementById("sendButton").disabled = false;
+  }
+}
 
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.getElementById("sendButton").addEventListener("click", () => {
+  sendMessage(messageInput.value);
+});
 
-    renderer.domElement.style.position = "absolute";
-    renderer.domElement.style.inset = "0";
-    renderer.domElement.style.width = "100%";
-    renderer.domElement.style.height = "100%";
+messageInput.addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    sendMessage(messageInput.value);
+  }
+});
 
-    stage.prepend(renderer.domElement);
+/* -------------------- SPEECH OUTPUT -------------------- */
 
-    clock = new THREE.Clock();
+let speechEnabled = true;
+let recognition = null;
+let listening = false;
+let voiceMode = false;
+let speakingNow = false;
+let restarting = false;
 
-    scene.add(
-      new THREE.HemisphereLight(
-        0xffffff,
-        0x455070,
-        2
-      )
-    );
-
-    const keyLight = new THREE.DirectionalLight(
-      0xffffff,
-      2.5
-    );
-
-    keyLight.position.set(2, 4, 5);
-    scene.add(keyLight);
-
-    const fillLight = new THREE.DirectionalLight(
-      0x829dff,
-      1.2
-    );
-
-    fillLight.position.set(-3, 2, -3);
-    scene.add(fillLight);
-
-    resize();
-
-    window.addEventListener("resize", resize);
-    window.addEventListener("jyotirvani:resize", resize);
-
-    animate();
+function speakReply(text) {
+  if (!speechEnabled || !("speechSynthesis" in window)) {
+    restartListeningIfNeeded();
+    return;
   }
 
-  function resize() {
-    if (!renderer || !camera) return;
+  window.speechSynthesis.cancel();
 
-    const width = stage.clientWidth;
-    const height = stage.clientHeight;
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "en-IN";
+  utterance.rate = 0.95;
+  utterance.pitch = 1.0;
 
-    if (!width || !height) return;
+  speakingNow = true;
+  speaking = true;
+  voiceStatus.textContent = "Jyotirvani is speaking...";
 
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
+  utterance.onend = () => {
+    speakingNow = false;
+    speaking = false;
+    voiceStatus.textContent = "Jyotirvani is listening...";
+    restartListeningIfNeeded();
+  };
 
-    renderer.setSize(width, height, false);
-  }
+  utterance.onerror = () => {
+    speakingNow = false;
+    speaking = false;
+    restartListeningIfNeeded();
+  };
 
-  async function loadCharacter(source) {
-    if (!renderer) {
-      setStatus("3D renderer is unavailable.");
-      return;
-    }
+  window.speechSynthesis.speak(utterance);
+}
 
-    const thisLoad = ++loadingNumber;
+/* -------------------- CONTINUOUS VOICE INPUT -------------------- */
 
-    setStatus("Loading character...");
+const SpeechRecognition =
+  window.SpeechRecognition || window.webkitSpeechRecognition;
 
-    const loader = new GLTFLoader();
+if (SpeechRecognition) {
+  recognition = new SpeechRecognition();
+  recognition.lang = "en-IN";
+  recognition.continuous = false;
+  recognition.interimResults = false;
 
-    loader.register(parser => new VRMLoaderPlugin(parser));
-
-    try {
-      const gltf = await loader.loadAsync(source);
-
-      if (thisLoad !== loadingNumber) return;
-
-      const vrm = gltf.userData.vrm;
-
-      if (!vrm) {
-        throw new Error(
-          "The file loaded, but no supported VRM model was found."
-        );
-      }
-
-      if (currentVRM) {
-        scene.remove(currentVRM.scene);
-      }
-
-      currentVRM = vrm;
-
-      vrm.scene.rotation.set(0, Math.PI, 0);
-
-      vrm.scene.traverse(object => {
-        object.frustumCulled = false;
-      });
-
-      scene.add(vrm.scene);
-
-      vrm.scene.updateMatrixWorld(true);
-
-      const bounds = new THREE.Box3().setFromObject(vrm.scene);
-      const size = new THREE.Vector3();
-      const center = new THREE.Vector3();
-
-      bounds.getSize(size);
-      bounds.getCenter(center);
-
-      if (!Number.isFinite(size.y) || size.y <= 0) {
-        throw new Error("The avatar has invalid dimensions.");
-      }
-
-      // Place the feet at ground level.
-      vrm.scene.position.y -= bounds.min.y;
-
-      vrm.scene.updateMatrixWorld(true);
-
-      const finalBounds = new THREE.Box3().setFromObject(vrm.scene);
-
-      finalBounds.getSize(size);
-      finalBounds.getCenter(center);
-
-      // Frame the complete character.
-      const verticalFov = THREE.MathUtils.degToRad(camera.fov);
-      const horizontalFov = 2 * Math.atan(
-        Math.tan(verticalFov / 2) * camera.aspect
-      );
-
-      const limitingFov = Math.min(verticalFov, horizontalFov);
-
-      const distance =
-        (size.y / 2) / Math.tan(limitingFov / 2) * 1.35;
-
-      camera.position.set(
-        center.x,
-        center.y,
-        center.z + Math.max(distance, 2.5)
-      );
-
-      camera.lookAt(center);
-
-      camera.near = 0.01;
-      camera.far = Math.max(100, distance * 5);
-      camera.updateProjectionMatrix();
-
-      setupBones(vrm);
-
-      elapsed = 0;
-      nextBlink = 3;
-      blinkValue = 0;
-      gesture = "idle";
-
-      resize();
-
-      setStatus("Jyotirvani is ready.");
-
-      console.log("VRM loaded successfully:", vrm);
-
-    } catch (error) {
-      if (thisLoad !== loadingNumber) return;
-
-      console.error("Character loading error:", error);
-
-      setStatus("Character loading failed: " + error.message);
-    }
-  }
-
-  function expression(name, value) {
-    try {
-      currentVRM?.expressionManager?.setValue(name, value);
-    } catch (error) {
-      // Unsupported expressions are safely ignored.
-    }
-  }
-
-  function updateFace(delta) {
-    if (!currentVRM) return;
-
-    // Natural blinking.
-    nextBlink -= delta;
-
-    if (nextBlink <= 0) {
-      blinkValue = 1;
-      nextBlink = 2.5 + Math.random() * 3;
-    }
-
-    if (blinkValue > 0) {
-      blinkValue = Math.max(0, blinkValue - delta * 7);
-    }
-
-    expression("blink", blinkValue);
-    expression("blinkLeft", blinkValue);
-    expression("blinkRight", blinkValu
+  recognition.onstart = () => {
+    listening = true;
+    restarti
