@@ -1,3 +1,4 @@
+
 import express from "express";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -11,23 +12,7 @@ const __dirname = path.dirname(__filename);
 app.use(express.json({ limit: "2mb" }));
 app.use(express.static(__dirname));
 
-function extractReply(data) {
-  if (typeof data.output_text === "string") return data.output_text;
-  if (typeof data.text === "string") return data.text;
-  if (typeof data.reply === "string") return data.reply;
-
-  const items = Array.isArray(data.outputs)
-    ? data.outputs
-    : Array.isArray(data.output)
-      ? data.output
-      : [];
-
-  return items
-    .flatMap(item => item.content || [])
-    .map(item => item.text || "")
-    .filter(Boolean)
-    .join("\n");
-}
+const MODEL = "gemini-3.5-flash-lite";
 
 app.post("/api/chat", async (req, res) => {
   try {
@@ -35,7 +20,7 @@ app.post("/api/chat", async (req, res) => {
 
     if (typeof message !== "string" || !message.trim()) {
       return res.status(400).json({
-        error: "Please provide a message."
+        error: "Please enter a question."
       });
     }
 
@@ -43,12 +28,12 @@ app.post("/api/chat", async (req, res) => {
 
     if (!apiKey) {
       return res.status(500).json({
-        error: "GEMINI_API_KEY is not configured on Render."
+        error: "GEMINI_API_KEY is missing in Render environment variables."
       });
     }
 
     const response = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/interactions",
+      `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
       {
         method: "POST",
         headers: {
@@ -56,9 +41,27 @@ app.post("/api/chat", async (req, res) => {
           "x-goog-api-key": apiKey
         },
         body: JSON.stringify({
-          model: "gemini-3.5-flash-lite",
-          input: message.trim(),
-          store: false
+          systemInstruction: {
+            parts: [{
+              text: `You are Jyotirvani, a friendly, intelligent AI assistant
+              created for a school science exhibition.
+              Speak naturally and clearly.
+              Explain scientific and educational topics accurately.
+              Give useful, thoughtful answers.
+              Keep your replies conversational and understandable.
+              Do not claim to be a human.`
+            }]
+          },
+          contents: [{
+            role: "user",
+            parts: [{
+              text: message.trim()
+            }]
+          }],
+          generationConfig: {
+            temperature: 0.7,
+            maxOutputTokens: 1200
+          }
         })
       }
     );
@@ -67,27 +70,35 @@ app.post("/api/chat", async (req, res) => {
 
     if (!response.ok) {
       console.error("Gemini API error:", data);
+
       return res.status(response.status).json({
-        error: data.error?.message || "AI service request failed."
+        error: data.error?.message ||
+          `Gemini returned HTTP ${response.status}.`
       });
     }
 
-    const reply = extractReply(data);
+    const reply = data.candidates?.[0]?.content?.parts
+      ?.map(part => part.text || "")
+      .join("")
+      .trim();
 
     if (!reply) {
-      console.error("Empty or unexpected Gemini response:", data);
+      console.error("Gemini returned no text:", data);
+
       return res.status(502).json({
-        error: "The AI returned an empty response."
+        error: "Gemini did not return a text response."
       });
     }
+
+    console.log("Jyotirvani successfully answered a question.");
 
     return res.json({ reply });
 
   } catch (error) {
-    console.error("Chat server error:", error);
+    console.error("Server chat error:", error);
 
     return res.status(500).json({
-      error: "Server error while processing your message."
+      error: error.message || "Unexpected server error."
     });
   }
 });
@@ -95,7 +106,8 @@ app.post("/api/chat", async (req, res) => {
 app.get("/health", (req, res) => {
   res.json({
     status: "online",
-    project: "JYOTIRVANI"
+    project: "JYOTIRVANI",
+    ai: "configured"
   });
 });
 
@@ -104,5 +116,5 @@ app.get("/{*splat}", (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`JYOTIRVANI server running on port ${PORT}`);
+  console.log(`JYOTIRVANI running on port ${PORT}`);
 });
