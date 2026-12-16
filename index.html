@@ -1,105 +1,138 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d18">
 <title>JYOTIRVANI AI</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
-  background: #080b14;
-  color: white;
+  background: #080d18;
+  color: #ffffff;
   font-family: Arial, sans-serif;
+}
+
+button, input {
+  font: inherit;
+}
+
+button {
+  border: 1px solid #41617d;
+  border-radius: 9px;
+  padding: 10px 13px;
+  color: white;
+  background: #176b9b;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background .2s, transform .15s;
+}
+
+button:hover {
+  background: #2389bd;
+}
+
+button:active {
+  transform: scale(.97);
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
 }
 
 header {
   height: 58px;
+  padding: 0 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 16px;
   background: #101827;
   border-bottom: 1px solid #26364b;
 }
 
-header h2 {
+header h1 {
   margin: 0;
-  color: #9fe2ff;
   font-size: 19px;
-  letter-spacing: 1px;
+  letter-spacing: 1.5px;
+  color: #9fe2ff;
+}
+
+.headerStatus {
+  font-size: 11px;
+  color: #a9c5dc;
 }
 
 #main {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-columns: minmax(0, 1fr) 350px;
   height: calc(100dvh - 58px);
-  min-height: 400px;
+  min-height: 450px;
 }
+
+/* AVATAR STAGE */
 
 #stage {
   position: relative;
   min-width: 0;
+  min-height: 0;
   overflow: hidden;
-  background: radial-gradient(ellipse at center, #1b2d43, #080d18 75%);
+  background:
+    radial-gradient(ellipse at 50% 42%, #203b58 0%, #101d30 48%, #080d18 100%);
 }
 
 #avatarCanvas {
+  display: block;
   width: 100%;
   height: 100%;
-  display: block;
 }
 
-#stageStatus {
-  position: absolute;
-  left: 12px;
-  bottom: 12px;
-  z-index: 2;
-  color: #c0d5e8;
-  background: #07101dcc;
-  padding: 8px 11px;
-  border-radius: 8px;
-  font-size: 12px;
-  max-width: calc(100% - 24px);
-}
+/* LOADING SCREEN */
 
 #avatarLoader {
   position: absolute;
   inset: 0;
   z-index: 5;
   display: flex;
-  flex-direction: column;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
+  flex-direction: column;
   padding: 25px;
-  background: radial-gradient(ellipse at center, #1d3552, #080d18);
   text-align: center;
+  background:
+    radial-gradient(ellipse at center, #1d3552, #080d18);
+  pointer-events: none;
 }
 
-#avatarLoader.hidden { display: none; }
+#avatarLoader.hidden {
+  display: none;
+}
 
-.loader-title {
-  font-size: 25px;
+.loaderTitle {
+  font-size: 26px;
   font-weight: bold;
-  letter-spacing: 2px;
+  letter-spacing: 3px;
   color: #9fe2ff;
   margin-bottom: 12px;
 }
 
-.loader-subtitle {
-  color: #c0d5e8;
+.loaderSubtitle {
   font-size: 14px;
+  color: #c0d5e8;
   margin-bottom: 24px;
 }
 
-.progress-track {
+.progressTrack {
   width: 100%;
-  max-width: 330px;
+  max-width: 340px;
   height: 13px;
-  border-radius: 20px;
+  border-radius: 30px;
   background: #26374c;
   overflow: hidden;
   border: 1px solid #54708c;
@@ -108,48 +141,103 @@ header h2 {
 #avatarProgress {
   width: 0%;
   height: 100%;
-  border-radius: 20px;
-  background: linear-gradient(90deg, #269bd5, #9feaff);
-  transition: width .18s ease;
+  border-radius: 30px;
+  background: linear-gradient(90deg, #168ac5, #a1eaff);
+  transition: width .2s ease;
 }
 
 #progressPercent {
   margin-top: 13px;
-  font-size: 21px;
+  font-size: 22px;
   font-weight: bold;
 }
 
 #progressMessage {
   margin-top: 10px;
+  max-width: 300px;
   color: #a9c5dc;
   font-size: 12px;
-  max-width: 300px;
+  line-height: 1.5;
 }
+
+/* STAGE BUTTONS */
 
 #stageControls {
   position: absolute;
+  z-index: 10;
   top: 12px;
   right: 12px;
+  left: 12px;
   display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 7px;
-  z-index: 3;
 }
 
-button, .uploadLabel {
-  border: 0;
-  border-radius: 8px;
+.uploadLabel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   padding: 10px 13px;
+  border: 1px solid #41617d;
+  border-radius: 9px;
   background: #176b9b;
   color: white;
-  font-weight: bold;
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
 }
 
-button:disabled { opacity: .5; }
+.uploadLabel:hover {
+  background: #2389bd;
+}
+
+#fileInput {
+  display: none;
+}
+
+#stageStatus {
+  position: absolute;
+  z-index: 4;
+  bottom: 12px;
+  left: 12px;
+  max-width: calc(100% - 24px);
+  padding: 8px 11px;
+  border-radius: 8px;
+  color: #c0d5e8;
+  background: #07101dcc;
+  font-size: 12px;
+}
+
+/* GESTURE BUTTONS */
+
+#gestureControls {
+  position: absolute;
+  z-index: 10;
+  bottom: 48px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#gestureControls button {
+  background: #263b55;
+  padding: 9px 11px;
+  font-size: 11px;
+}
+
+#gestureControls button:hover {
+  background: #365879;
+}
+
+/* CHAT PANEL */
 
 #chatPanel {
   min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   background: #0d1522;
@@ -157,14 +245,15 @@ button:disabled { opacity: .5; }
 }
 
 #chatHeader {
-  padding: 15px;
-  border-bottom: 1px solid #26364b;
+  padding: 16px;
   color: #9fe2ff;
   font-weight: bold;
+  border-bottom: 1px solid #26364b;
 }
 
 #messages {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   padding: 13px;
 }
@@ -175,18 +264,19 @@ button:disabled { opacity: .5; }
   margin-bottom: 10px;
   max-width: 95%;
   font-size: 14px;
-  line-height: 1.45;
+  line-height: 1.5;
   overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
 .userMessage {
-  background: #174d70;
   margin-left: auto;
+  background: #174d70;
 }
 
 .aiMessage {
-  background: #202d40;
   margin-right: auto;
+  background: #202d40;
 }
 
 #chatControls {
@@ -200,14 +290,22 @@ button:disabled { opacity: .5; }
 }
 
 #messageInput {
-  flex: 1;
   min-width: 0;
+  flex: 1;
   padding: 12px;
-  border-radius: 8px;
   border: 1px solid #40536a;
+  border-radius: 8px;
   background: #111e2e;
   color: white;
   outline: none;
+}
+
+#messageInput:focus {
+  border-color: #58b8e8;
+}
+
+#messageInput::placeholder {
+  color: #91a6ba;
 }
 
 #voiceRow {
@@ -216,42 +314,34 @@ button:disabled { opacity: .5; }
   margin-top: 9px;
 }
 
+#voiceRow button {
+  flex: 1;
+}
+
 #voiceStatus {
+  min-height: 16px;
+  margin-top: 9px;
   color: #a9c5dc;
   font-size: 12px;
-  margin-top: 9px;
+  line-height: 1.4;
 }
 
-#gestureControls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 10px 12px;
-  border-top: 1px solid #26364b;
-}
-
-#gestureControls button {
-  flex: 1;
+#sendButton {
   min-width: 65px;
-  background: #263b55;
 }
-
-#fileInput { display: none; }
 
 #fullscreenMode:fullscreen {
   background: #080d18;
 }
 
-#fullscreenMode:fullscreen #main {
-  height: 100dvh;
-  display: block;
+#fullscreenMode:fullscreen header,
+#fullscreenMode:fullscreen #chatPanel {
+  display: none;
 }
 
-#fullscreenMode:fullscreen header,
-#fullscreenMode:fullscreen #chatPanel,
-#fullscreenMode:fullscreen #stageControls,
-#fullscreenMode:fullscreen #stageStatus {
-  display: none;
+#fullscreenMode:fullscreen #main {
+  display: block;
+  height: 100dvh;
 }
 
 #fullscreenMode:fullscreen #stage {
@@ -259,7 +349,15 @@ button:disabled { opacity: .5; }
   height: 100%;
 }
 
-@media (max-width: 700px) {
+#fullscreenMode:fullscreen #stageControls,
+#fullscreenMode:fullscreen #gestureControls,
+#fullscreenMode:fullscreen #stageStatus {
+  display: none;
+}
+
+/* SMALL SCREENS */
+
+@media (max-width: 760px) {
   #main {
     grid-template-columns: 1fr;
     grid-template-rows: minmax(250px, 52%) minmax(200px, 48%);
@@ -270,8 +368,26 @@ button:disabled { opacity: .5; }
     border-top: 1px solid #26364b;
   }
 
+  header h1 {
+    font-size: 17px;
+  }
+
+  #stageControls {
+    gap: 5px;
+  }
+
+  #stageControls button,
+  .uploadLabel {
+    padding: 9px 10px;
+    font-size: 11px;
+  }
+
+  #gestureControls {
+    bottom: 45px;
+  }
+
   #gestureControls button {
-    padding: 9px 7px;
+    padding: 8px 9px;
   }
 }
 </style>
@@ -288,110 +404,210 @@ button:disabled { opacity: .5; }
 </head>
 
 <body>
+
 <div id="fullscreenMode">
 
 <header>
-  <h2>JYOTIRVANI AI</h2>
-  <span style="font-size:11px;color:#a9c5dc">AI COMPANION</span>
+  <h1>JYOTIRVANI AI</h1>
+  <span class="headerStatus">AI COMPANION</span>
 </header>
 
 <div id="main">
+
+  <!-- AVATAR AREA -->
 
   <section id="stage">
 
     <canvas id="avatarCanvas"></canvas>
 
-    <div id="avatarLoader">
-      <div class="loader-title">JYOTIRVANI</div>
-      <div class="loader-subtitle">Preparing your 3D companion...</div>
+    <!-- REAL AVATAR DOWNLOAD PROGRESS -->
 
-      <div class="progress-track">
+    <div id="avatarLoader">
+      <div class="loaderTitle">JYOTIRVANI</div>
+      <div class="loaderSubtitle">
+        Preparing your 3D companion...
+      </div>
+
+      <div class="progressTrack">
         <div id="avatarProgress"></div>
       </div>
 
       <div id="progressPercent">0%</div>
-      <div id="progressMessage">Connecting to character file...</div>
+      <div id="progressMessage">
+        Connecting to character file...
+      </div>
     </div>
+
+    <!-- THESE BUTTONS STAY CLICKABLE DURING LOADING -->
 
     <div id="stageControls">
-      <label class="uploadLabel" for="fileInput">Upload VRM</label>
-      <input id="fileInput" type="file" accept=".vrm">
-      <button id="reloadAvatar">Reload</button>
-      <button id="fullscreenButton">Full screen</button>
+
+      <label class="uploadLabel" for="fileInput">
+        Upload VRM
+      </label>
+
+      <input
+        id="fileInput"
+        type="file"
+        accept=".vrm,model/gltf-binary"
+      >
+
+      <button id="reloadAvatar" type="button">
+        Reload Avatar
+      </button>
+
+      <button id="fullscreenButton" type="button">
+        Full Screen
+      </button>
+
     </div>
 
-    <div id="stageStatus">Starting Jyotirvani...</div>
+    <!-- GESTURE BUTTONS -->
+
+    <div id="gestureControls">
+
+      <button type="button" data-gesture="namaste">
+        Namaste
+      </button>
+
+      <button type="button" data-gesture="wave">
+        Wave
+      </button>
+
+      <button type="button" data-gesture="explain">
+        Explain
+      </button>
+
+      <button type="button" data-gesture="thumbs">
+        Thumbs Up
+      </button>
+
+      <button type="button" data-gesture="dance">
+        Dance
+      </button>
+
+      <button type="button" data-gesture="turn">
+        Turn
+      </button>
+
+    </div>
+
+    <div id="stageStatus">
+      Starting Jyotirvani...
+    </div>
 
   </section>
 
+  <!-- AI CHAT AREA -->
+
   <section id="chatPanel">
-    <div id="chatHeader">Conversation with Jyotirvani</div>
+
+    <div id="chatHeader">
+      Conversation with Jyotirvani
+    </div>
 
     <div id="messages">
+
       <div class="message aiMessage">
         Namaste! I am Jyotirvani. How can I help you today?
       </div>
+
     </div>
 
     <div id="chatControls">
+
       <div id="inputRow">
-        <input id="messageInput" type="text"
-          placeholder="Type your message...">
-        <button id="sendButton">Send</button>
+
+        <input
+          id="messageInput"
+          type="text"
+          placeholder="Type your message here..."
+          autocomplete="off"
+        >
+
+        <button id="sendButton" type="button">
+          Send
+        </button>
+
       </div>
 
       <div id="voiceRow">
-        <button id="voiceButton">Start speaking</button>
-        <button id="stopVoiceButton">Stop voice</button>
+
+        <button id="voiceButton" type="button">
+          Start Listening
+        </button>
+
+        <button id="stopVoiceButton" type="button">
+          Stop Voice
+        </button>
+
       </div>
 
-      <div id="voiceStatus">Voice assistant is ready.</div>
+      <div id="voiceStatus">
+        AI chat is ready. Type a message or start voice conversation.
+      </div>
+
     </div>
 
-    <div id="gestureControls">
-      <button data-gesture="namaste">Namaste</button>
-      <button data-gesture="wave">Wave</button>
-      <button data-gesture="explain">Explain</button>
-      <button data-gesture="thumbs">Thumbs up</button>
-      <button data-gesture="dance">Dance</button>
-      <button data-gesture="turn">Turn</button>
-    </div>
   </section>
 
 </div>
 </div>
 
 <script type="module">
+
+/* =====================================================
+   1. IMPORTS
+===================================================== */
+
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { VRMLoaderPlugin } from "@pixiv/three-vrm";
 
-/* -------------------- ELEMENTS -------------------- */
+/* =====================================================
+   2. ELEMENTS
+===================================================== */
 
 const canvas = document.getElementById("avatarCanvas");
-const statusBox = document.getElementById("stageStatus");
+
 const loaderScreen = document.getElementById("avatarLoader");
 const progressBar = document.getElementById("avatarProgress");
 const progressPercent = document.getElementById("progressPercent");
 const progressMessage = document.getElementById("progressMessage");
 
+const statusBox = document.getElementById("stageStatus");
+
 const messages = document.getElementById("messages");
 const messageInput = document.getElementById("messageInput");
+const sendButton = document.getElementById("sendButton");
 const voiceStatus = document.getElementById("voiceStatus");
 
-function setStatus(message) {
-  statusBox.textContent = message;
+function setStatus(text) {
+  statusBox.textContent = text;
 }
 
-function setProgress(percent, message) {
-  progressBar.style.width = percent + "%";
-  progressPercent.textContent = percent + "%";
-  progressMessage.textContent = message;
+function setProgress(value, text) {
+  const percentage = Math.max(0, Math.min(100, value));
+
+  progressBar.style.width = percentage + "%";
+  progressPercent.textContent = percentage + "%";
+  progressMessage.textContent = text;
 }
 
-/* -------------------- THREE.JS -------------------- */
+function showLoader() {
+  loaderScreen.classList.remove("hidden");
+}
+
+function hideLoader() {
+  loaderScreen.classList.add("hidden");
+}
+
+/* =====================================================
+   3. THREE.JS SCENE
+===================================================== */
 
 const scene = new THREE.Scene();
+
 scene.background = new THREE.Color(0x080d18);
 
 const camera = new THREE.PerspectiveCamera(
@@ -400,69 +616,106 @@ const camera = new THREE.PerspectiveCamera(
   0.1,
   100
 );
-camera.position.set(0, 1.35, 4.5);
+
+camera.position.set(0, 1.4, 4.5);
 
 const renderer = new THREE.WebGLRenderer({
-  canvas,
+  canvas: canvas,
   antialias: true,
   alpha: false
 });
 
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setPixelRatio(
+  Math.min(window.devicePixelRatio || 1, 2)
+);
+
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.15;
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0x526078, 2));
+const hemisphereLight = new THREE.HemisphereLight(
+  0xffffff,
+  0x526078,
+  2
+);
 
-const keyLight = new THREE.DirectionalLight(0xffffff, 2.3);
+scene.add(hemisphereLight);
+
+const keyLight = new THREE.DirectionalLight(
+  0xffffff,
+  2.3
+);
+
 keyLight.position.set(2, 4, 4);
 scene.add(keyLight);
 
-const fillLight = new THREE.DirectionalLight(0x83caff, 1.1);
+const fillLight = new THREE.DirectionalLight(
+  0x83caff,
+  1.1
+);
+
 fillLight.position.set(-3, 2, 1);
 scene.add(fillLight);
 
 const clock = new THREE.Clock();
 
-let vrm = null;
-let avatarReady = false;
-let headBone = null;
-let leftArm = null;
-let rightArm = null;
-let hipsBone = null;
-let baseCameraDistance = 4.5;
-
 function resizeRenderer() {
-  const width = canvas.clientWidth || 640;
-  const height = canvas.clientHeight || 480;
+  const width = Math.max(1, canvas.clientWidth);
+  const height = Math.max(1, canvas.clientHeight);
 
   renderer.setSize(width, height, false);
+
   camera.aspect = width / height;
   camera.updateProjectionMatrix();
 }
 
-new ResizeObserver(resizeRenderer).observe(
-  document.getElementById("stage")
-);
+const stage = document.getElementById("stage");
+
+if ("ResizeObserver" in window) {
+  new ResizeObserver(resizeRenderer).observe(stage);
+} else {
+  window.addEventListener("resize", resizeRenderer);
+}
+
 resizeRenderer();
 
-/* -------------------- AVATAR CAMERA -------------------- */
+/* =====================================================
+   4. AVATAR VARIABLES
+===================================================== */
+
+let vrm = null;
+let avatarReady = false;
+
+let headBone = null;
+let leftArm = null;
+let rightArm = null;
+let hipsBone = null;
+
+let currentLoadNumber = 0;
+let currentObjectURL = null;
+
+/* =====================================================
+   5. FRAME AVATAR
+===================================================== */
 
 function frameAvatar(character) {
-  const bounds = new THREE.Box3().setFromObject(character.scene);
+
+  const bounds = new THREE.Box3().setFromObject(
+    character.scene
+  );
+
   const size = new THREE.Vector3();
   const center = new THREE.Vector3();
 
   bounds.getSize(size);
   bounds.getCenter(center);
 
-  const height = Math.max(size.y, 1.4);
+  const height = Math.max(size.y, 1.5);
 
   camera.position.set(
     center.x,
     center.y + height * 0.08,
-    center.z + height * 2.25
+    center.z + height * 2.3
   );
 
   camera.lookAt(
@@ -470,420 +723,362 @@ function frameAvatar(character) {
     center.y + height * 0.02,
     center.z
   );
-
-  baseCameraDistance = camera.position.distanceTo(center);
 }
 
-/* -------------------- LOAD VRM WITH REAL PROGRESS -------------------- */
+/* =====================================================
+   6. PREPARE VRM
+===================================================== */
 
-function loadVRM(source, isDefault = false) {
-  loaderScreen.classList.remove("hidden");
-  setProgress(0, "Connecting to character file...");
-  setStatus("Starting Jyotirvani...");
+function prepareVRM(gltf, loadNumber) {
+
+  if (loadNumber !== currentLoadNumber) return;
+
+  const newVRM = gltf.userData.vrm;
+
+  if (!newVRM) {
+    throw new Error("The selected file does not contain a valid VRM character.");
+  }
+
+  if (vrm) {
+    scene.remove(vrm.scene);
+    vrm = null;
+  }
+
+  vrm = newVRM;
+
+  vrm.scene.rotation.y = Math.PI;
+
+  vrm.scene.traverse(object => {
+
+    if (object.isMesh) {
+      object.visible = true;
+      object.frustumCulled = false;
+
+      if (object.material) {
+        const materials = Array.isArray(object.material)
+          ? object.material
+          : [object.material];
+
+        materials.forEach(material => {
+          material.needsUpdate = true;
+        });
+      }
+    }
+
+  });
+
+  scene.add(vrm.scene);
+
+  const humanoid = vrm.humanoid;
+
+  headBone = humanoid
+    ? humanoid.getNormalizedBoneNode("head")
+    : null;
+
+  leftArm = humanoid
+    ? humanoid.getNormalizedBoneNode("leftUpperArm")
+    : null;
+
+  rightArm = humanoid
+    ? humanoid.getNormalizedBoneNode("rightUpperArm")
+    : null;
+
+  hipsBone = humanoid
+    ? humanoid.getNormalizedBoneNode("hips")
+    : null;
+
+  frameAvatar(vrm);
+
+  avatarReady = true;
+
+  setProgress(100, "Jyotirvani is ready!");
+  setStatus("Character loaded successfully.");
+
+  setTimeout(hideLoader, 700);
+
+  console.log("VRM loaded successfully:", vrm);
+}
+
+/* =====================================================
+   7. LOAD VRM FROM ARRAY BUFFER
+===================================================== */
+
+function parseVRM(buffer, loadNumber) {
+
+  if (loadNumber !== currentLoadNumber) return;
+
+  setProgress(97, "Preparing 3D character...");
 
   const loader = new GLTFLoader();
 
   loader.register(parser => new VRMLoaderPlugin(parser));
 
-  loader.load(
-    source,
+  const basePath = window.location.href;
 
-    (gltf) => {
+  loader.parse(
+    buffer,
+    basePath,
+
+    gltf => {
+
       try {
-        setProgress(97, "Preparing 3D character...");
-
-        const newVRM = gltf.userData.vrm;
-
-        if (!newVRM) {
-          throw new Error("No VRM character was found in the file.");
-        }
-
-        if (vrm) {
-          scene.remove(vrm.scene);
-          vrm = null;
-        }
-
-        vrm = newVRM;
-        vrm.scene.rotation.y = Math.PI;
-
-        vrm.scene.traverse(object => {
-          if (object.isMesh) {
-            object.frustumCulled = false;
-            object.visible = true;
-          }
-        });
-
-        scene.add(vrm.scene);
-
-        const humanoid = vrm.humanoid;
-
-        headBone = humanoid?.getNormalizedBoneNode("head") || null;
-        leftArm = humanoid?.getNormalizedBoneNode("leftUpperArm") || null;
-        rightArm = humanoid?.getNormalizedBoneNode("rightUpperArm") || null;
-        hipsBone = humanoid?.getNormalizedBoneNode("hips") || null;
-
-        frameAvatar(vrm);
-
-        avatarReady = true;
-
-        setProgress(100, "Jyotirvani is ready!");
-        setStatus("Jyotirvani is ready.");
-
-        setTimeout(() => {
-          loaderScreen.classList.add("hidden");
-        }, 650);
-
-        console.log("VRM loaded successfully", vrm);
-
+        prepareVRM(gltf, loadNumber);
       } catch (error) {
+
         console.error("Avatar preparation error:", error);
-        setStatus("Avatar preparation failed: " + error.message);
-        setProgress(0, "Could not prepare the character.");
-      }
-    },
 
-    (event) => {
-      if (event.lengthComputable && event.total > 0) {
-        const percent = Math.min(
-          95,
-          Math.round((event.loaded / event.total) * 95)
-        );
+        if (loadNumber !== currentLoadNumber) return;
 
-        const loadedMB = (event.loaded / 1048576).toFixed(1);
-        const totalMB = (event.total / 1048576).toFixed(1);
+        avatarReady = false;
+
+        setStatus("Character preparation failed: " + error.message);
 
         setProgress(
-          percent,
-          `Downloading character... ${loadedMB} / ${totalMB} MB`
+          0,
+          "Could not prepare the character. Check the VRM file."
         );
-      } else {
-        progressMessage.textContent = "Downloading character...";
       }
+
     },
 
-    (error) => {
-      console.error("VRM loading error:", error);
+    error => {
+
+      console.error("VRM parser error:", error);
+
+      if (loadNumber !== currentLoadNumber) return;
+
       avatarReady = false;
 
-      setStatus("Character loading failed. Check the connection or VRM file.");
-      setProgress(0, "Avatar could not be loaded. Use Reload to try again.");
+      setStatus("VRM parser error.");
+
+      setProgress(
+        0,
+        "The character file could not be processed."
+      );
+
     }
   );
 }
 
-/* -------------------- DEFAULT AVATAR -------------------- */
+/* =====================================================
+   8. DOWNLOAD DEFAULT AVATAR WITH REAL PROGRESS
+===================================================== */
 
-loadVRM("/avatar.vrm", true);
+async function downloadDefaultAvatar() {
 
-document.getElementById("reloadAvatar").addEventListener("click", () => {
-  loadVRM("/avatar.vrm", true);
-});
+  const loadNumber = ++currentLoadNumber;
 
-/* -------------------- UPLOAD AVATAR -------------------- */
+  avatarReady = false;
 
-document.getElementById("fileInput").addEventListener("change", event => {
-  const file = event.target.files?.[0];
-  if (!file) return;
+  showLoader();
 
-  const objectURL = URL.createObjectURL(file);
-  loadVRM(objectURL, false);
-
-  setStatus("Loading uploaded character...");
-
-  setTimeout(() => URL.revokeObjectURL(objectURL), 120000);
-});
-
-/* -------------------- GESTURES -------------------- */
-
-let activeGesture = null;
-let gestureStart = 0;
-let gestureDuration = 2200;
-let originalLeftRotation = null;
-let originalRightRotation = null;
-let originalHeadRotation = null;
-let originalHipsRotation = null;
-
-function startGesture(name) {
-  if (!avatarReady || !vrm) {
-    setStatus("Please wait for the avatar to load.");
-    return;
-  }
-
-  activeGesture = name;
-  gestureStart = clock.elapsedTime;
-
-  if (leftArm) originalLeftRotation = leftArm.quaternion.clone();
-  if (rightArm) originalRightRotation = rightArm.quaternion.clone();
-  if (headBone) originalHeadRotation = headBone.quaternion.clone();
-  if (hipsBone) originalHipsRotation = hipsBone.quaternion.clone();
-
-  gestureDuration = name === "dance" ? 4000 : 2200;
-}
-
-document.querySelectorAll("[data-gesture]").forEach(button => {
-  button.addEventListener("click", () => {
-    startGesture(button.dataset.gesture);
-  });
-});
-
-function updateGesture(time) {
-  if (!activeGesture) return;
-
-  const t = time - gestureStart;
-  const p = Math.min(t / (gestureDuration / 1000), 1);
-  const wave = Math.sin(t * 5);
-
-  if (activeGesture === "wave" && rightArm) {
-    rightArm.rotation.z = -1.0 + wave * 0.35;
-    rightArm.rotation.x = -0.3;
-  }
-
-  if (activeGesture === "namaste") {
-    if (leftArm) {
-      leftArm.rotation.z = 0.8 + Math.sin(p * Math.PI) * 0.3;
-    }
-    if (rightArm) {
-      rightArm.rotation.z = -0.8 - Math.sin(p * Math.PI) * 0.3;
-    }
-  }
-
-  if (activeGesture === "explain" && rightArm) {
-    rightArm.rotation.z = -0.65 + wave * 0.16;
-    rightArm.rotation.x = -0.4;
-  }
-
-  if (activeGesture === "thumbs" && rightArm) {
-    rightArm.rotation.z = -0.9;
-    rightArm.rotation.x = -0.3;
-  }
-
-  if (activeGesture === "dance" && hipsBone) {
-    hipsBone.rotation.y = Math.sin(t * 4) * 0.3;
-    hipsBone.rotation.z = Math.sin(t * 5) * 0.1;
-  }
-
-  if (activeGesture === "turn" && vrm) {
-    vrm.scene.rotation.y = Math.PI + p * Math.PI * 2;
-  }
-
-  if (p >= 1) {
-    if (leftArm && originalLeftRotation) {
-      leftArm.quaternion.copy(originalLeftRotation);
-    }
-    if (rightArm && originalRightRotation) {
-      rightArm.quaternion.copy(originalRightRotation);
-    }
-    if (headBone && originalHeadRotation) {
-      headBone.quaternion.copy(originalHeadRotation);
-    }
-    if (hipsBone && originalHipsRotation) {
-      hipsBone.quaternion.copy(originalHipsRotation);
-    }
-
-    if (vrm && activeGesture === "turn") {
-      vrm.scene.rotation.y = Math.PI;
-    }
-
-    activeGesture = null;
-  }
-}
-
-/* -------------------- IDLE ANIMATION AND LIP SYNC -------------------- */
-
-let speaking = false;
-let speechStartedAt = 0;
-let blinkTimer = 0;
-let blinkAmount = 0;
-let nextBlink = 2.5;
-
-function setMouth(value) {
-  if (!vrm?.expressionManager) return;
-
-  const manager = vrm.expressionManager;
+  setProgress(0, "Connecting to character file...");
+  setStatus("Downloading Jyotirvani character...");
 
   try {
-    manager.setValue("aa", value);
-    manager.setValue("ih", value * 0.2);
-  } catch (error) {
-    // Some VRM models may not have these expressions.
-  }
-}
 
-function updateFace(delta, time) {
-  if (!vrm) return;
-
-  const manager = vrm.expressionManager;
-
-  if (speaking) {
-    const mouth = 0.15 + Math.abs(Math.sin(time * 13)) * 0.55;
-    setMouth(mouth);
-  } else {
-    setMouth(0);
-  }
-
-  blinkTimer += delta;
-
-  if (blinkTimer >= nextBlink) {
-    blinkAmount = Math.max(0, 1 - (blinkTimer - nextBlink) / 0.16);
-
-    try {
-      manager?.setValue("blink", blinkAmount);
-    } catch (error) {}
-
-    if (blinkTimer > nextBlink + 0.18) {
-      blinkTimer = 0;
-      nextBlink = 2 + Math.random() * 3;
-      blinkAmount = 0;
-    }
-  }
-
-  if (headBone && !activeGesture) {
-    headBone.rotation.y = Math.sin(time * 0.45) * 0.035;
-    headBone.rotation.x = Math.sin(time * 0.7) * 0.018;
-  }
-
-  if (hipsBone && !activeGesture) {
-    hipsBone.position.y += Math.sin(time * 1.8) * 0.00012;
-  }
-}
-
-/* -------------------- RENDER LOOP -------------------- */
-
-function animate() {
-  requestAnimationFrame(animate);
-
-  const delta = Math.min(clock.getDelta(), 0.05);
-  const time = clock.elapsedTime;
-
-  if (vrm) {
-    updateFace(delta, time);
-    updateGesture(time);
-
-    vrm.update(delta);
-  }
-
-  renderer.render(scene, camera);
-}
-
-animate();
-
-/* -------------------- CHAT UI -------------------- */
-
-function addMessage(text, type) {
-  const div = document.createElement("div");
-  div.className = "message " +
-    (type === "user" ? "userMessage" : "aiMessage");
-  div.textContent = text;
-  messages.appendChild(div);
-  messages.scrollTop = messages.scrollHeight;
-}
-
-async function sendMessage(text) {
-  const message = text.trim();
-  if (!message) return;
-
-  addMessage(message, "user");
-  messageInput.value = "";
-
-  document.getElementById("sendButton").disabled = true;
-  voiceStatus.textContent = "Jyotirvani is thinking...";
-
-  try {
-    const response = await fetch("/api/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message })
+    const response = await fetch("/avatar.vrm", {
+      cache: "no-store"
     });
 
     if (!response.ok) {
-      throw new Error("AI server returned " + response.status);
+      throw new Error("Server returned HTTP " + response.status);
     }
 
-    const data = await response.json();
+    const total = Number(
+      response.headers.get("Content-Length") || 0
+    );
 
-    if (!data.reply) {
-      throw new Error("No reply received from AI.");
+    if (!response.body) {
+      const buffer = await response.arrayBuffer();
+
+      if (loadNumber !== currentLoadNumber) return;
+
+      setProgress(95, "Download complete. Preparing character...");
+      parseVRM(buffer, loadNumber);
+
+      return;
     }
 
-    addMessage(data.reply, "ai");
-    speakReply(data.reply);
+    const reader = response.body.getReader();
+
+    const chunks = [];
+
+    let received = 0;
+
+    while (true) {
+
+      const result = await reader.read();
+
+      if (result.done) break;
+
+      if (loadNumber !== currentLoadNumber) {
+        reader.cancel();
+        return;
+      }
+
+      chunks.push(result.value);
+      received += result.value.length;
+
+      if (total > 0) {
+
+        const percent = Math.min(
+          95,
+          Math.round((received / total) * 95)
+        );
+
+        setProgress(
+          percent,
+          "Downloading character... " +
+          (received / 1048576).toFixed(1) +
+          " / " +
+          (total / 1048576).toFixed(1) +
+          " MB"
+        );
+
+      } else {
+
+        setProgress(
+          0,
+          "Downloading character... " +
+          (received / 1048576).toFixed(1) +
+          " MB"
+        );
+
+      }
+
+    }
+
+    if (loadNumber !== currentLoadNumber) return;
+
+    const combined = new Uint8Array(received);
+
+    let offset = 0;
+
+    for (const chunk of chunks) {
+      combined.set(chunk, offset);
+      offset += chunk.length;
+    }
+
+    setProgress(95, "Download complete. Preparing character...");
+
+    parseVRM(combined.buffer, loadNumber);
 
   } catch (error) {
-    console.error("Chat error:", error);
-    addMessage(
-      "I could not connect to the AI right now. Please try again.",
-      "ai"
+
+    console.error("Avatar download error:", error);
+
+    if (loadNumber !== currentLoadNumber) return;
+
+    avatarReady = false;
+
+    setStatus("Avatar download failed: " + error.message);
+
+    setProgress(
+      0,
+      "Could not download the character. Check your connection and press Reload Avatar."
     );
-    voiceStatus.textContent = "AI connection error.";
-    restartListeningIfNeeded();
-  } finally {
-    document.getElementById("sendButton").disabled = false;
+
   }
 }
 
-document.getElementById("sendButton").addEventListener("click", () => {
-  sendMessage(messageInput.value);
-});
+/* =====================================================
+   9. UPLOAD A LOCAL VRM FILE
+===================================================== */
 
-messageInput.addEventListener("keydown", event => {
-  if (event.key === "Enter") {
-    sendMessage(messageInput.value);
-  }
-});
+function uploadVRMFile(file) {
 
-/* -------------------- SPEECH OUTPUT -------------------- */
+  if (!file) return;
 
-let speechEnabled = true;
-let recognition = null;
-let listening = false;
-let voiceMode = false;
-let speakingNow = false;
-let restarting = false;
-
-function speakReply(text) {
-  if (!speechEnabled || !("speechSynthesis" in window)) {
-    restartListeningIfNeeded();
+  if (!file.name.toLowerCase().endsWith(".vrm")) {
+    setStatus("Please select a .vrm character file.");
     return;
   }
 
-  window.speechSynthesis.cancel();
+  const loadNumber = ++currentLoadNumber;
 
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = "en-IN";
-  utterance.rate = 0.95;
-  utterance.pitch = 1.0;
+  avatarReady = false;
 
-  speakingNow = true;
-  speaking = true;
-  voiceStatus.textContent = "Jyotirvani is speaking...";
+  showLoader();
 
-  utterance.onend = () => {
-    speakingNow = false;
-    speaking = false;
-    voiceStatus.textContent = "Jyotirvani is listening...";
-    restartListeningIfNeeded();
+  setProgress(0, "Reading uploaded character...");
+  setStatus("Loading uploaded VRM...");
+
+  const reader = new FileReader();
+
+  reader.onprogress = event => {
+
+    if (loadNumber !== currentLoadNumber) return;
+
+    if (event.lengthComputable) {
+
+      const percent = Math.min(
+        90,
+        Math.round((event.loaded / event.total) * 90)
+      );
+
+      setProgress(
+        percent,
+        "Reading uploaded character... " +
+        Math.round(event.loaded / event.total * 100) +
+        "%"
+      );
+
+    }
+
   };
 
-  utterance.onerror = () => {
-    speakingNow = false;
-    speaking = false;
-    restartListeningIfNeeded();
+  reader.onload = () => {
+
+    if (loadNumber !== currentLoadNumber) return;
+
+    setProgress(95, "Preparing uploaded character...");
+
+    parseVRM(reader.result, loadNumber);
+
   };
 
-  window.speechSynthesis.speak(utterance);
+  reader.onerror = () => {
+
+    if (loadNumber !== currentLoadNumber) return;
+
+    setStatus("Could not read the uploaded file.");
+
+    setProgress(0, "File reading failed.");
+
+  };
+
+  reader.readAsArrayBuffer(file);
 }
 
-/* -------------------- CONTINUOUS VOICE INPUT -------------------- */
+document.getElementById("fileInput").addEventListener(
+  "change",
+  event => {
 
-const SpeechRecognition =
-  window.SpeechRecognition || window.webkitSpeechRecognition;
+    const file = event.target.files?.[0];
 
-if (SpeechRecognition) {
-  recognition = new SpeechRecognition();
-  recognition.lang = "en-IN";
-  recognition.continuous = false;
-  recognition.interimResults = false;
+    if (file) {
+      uploadVRMFile(file);
+    }
 
-  recognition.onstart = () => {
-    listening = true;
-    restarti
+    event.target.value = "";
+
+  }
+);
+
+/* =====================================================
+   10. RELOAD DEFAULT AVATAR
+===================================================== */
+
+document.getElementById("reloadAvatar").addEventListener(
+  "click",
+  () => {
+    downloadDefaultAvatar();
+  }
+);
+
+/* =====================================================
+   11. BASIC AVATAR GESTURES
+===================================================== */
+
+  
