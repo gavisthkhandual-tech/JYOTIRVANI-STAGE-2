@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081321">
+<title>JYOTIRVANI AI</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#081321;color:#f3f7ff}
+body{overflow:hidden}button,input{font:inherit}button{border:1px solid #3b5a7c;border-radius:10px;background:#1a304a;color:#fff;padding:10px 13px;font-weight:650;cursor:pointer;touch-action:manipulation}button:hover{background:#254969}button:disabled{opacity:.45;cursor:not-allowed}
+#app{height:100dvh;min-height:0;display:flex;flex-direction:column}header{height:56px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#101d30;border-bottom:1px solid #263c58}.brand{font-weight:850;letter-spacing:2px;font-size:19px}.brand span{color:#62c9ff}#status{font-size:12px;color:#a9c4df;text-align:right;max-width:55%}
+main{flex:1;min-height:0;display:flex;gap:12px;padding:12px}#stage{position:relative;flex:1;min-width:0;min-height:0;overflow:hidden;border:1px solid #2b4564;border-radius:16px;background:radial-gradient(ellipse at 50% 38%,#294665,#0b1728 72%)}#avatarCanvas{display:block;width:100%;height:100%;outline:none}#stageButtons{position:absolute;top:12px;right:12px;z-index:5}#stageLabel{position:absolute;left:14px;bottom:12px;color:#c4d9ee;font-size:12px;pointer-events:none}#avatarSizeControl{position:absolute;top:58px;left:14px;z-index:6;width:min(220px,48vw);padding:9px 11px;border:1px solid rgba(0,255,255,.42);border-radius:12px;background:rgba(0,12,18,.78);backdrop-filter:blur(8px);box-shadow:0 0 18px rgba(0,255,255,.12)}#avatarSizeControl label{display:flex;justify-content:space-between;gap:8px;color:#d9fbff;font-size:12px}#avatarSizeControl strong{color:#00ffff}#avatarSizeSlider{display:block;width:100%;margin:7px 0 0;accent-color:#00ffff;touch-action:pan-y}#stage:fullscreen #avatarSizeControl{top:calc(env(safe-area-inset-top,0px) + 58px)}
+#panel{width:365px;max-width:44%;min-width:260px;min-height:0;display:flex;flex-direction:column;gap:9px;padding:12px;border:1px solid #263c58;border-radius:16px;background:#101d30}h2{font-size:16px;margin:0}.hint{font-size:11px;color:#a8bfd6;line-height:1.4}#messages{flex:1;min-height:80px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:3px}.message{max-width:95%;padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap}.user{align-self:flex-end;background:#19496e}.bot{align-self:flex-start;background:#23334a}#inputRow{display:flex;gap:7px}#messageInput{flex:1;min-width:0;background:#081321;color:#fff;border:1px solid #3b526c;border-radius:9px;padding:11px;font-size:14px}#searchRow{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:#0b1728;border-radius:9px;font-size:13px}#searchToggle{width:18px;height:18px;accent-color:#51bfff}#mainControls,#fileControls,#manualAnimations{display:flex;flex-wrap:wrap;gap:7px}#mainControls button,#fileControls button,#manualAnimations button{font-size:12px;padding:8px 10px}#fileControls input{display:none}#manualTitle{font-size:12px;color:#c4d9ee;font-weight:700;margin-top:1px}#startBtn{background:#116448;border-color:#248b68}#startBtn.active{background:#7a2d39;border-color:#a84a59}#voiceHint{font-size:11px;color:#a8bfd6;line-height:1.35}
+#stage:fullscreen{width:100vw;height:100dvh;border:0;border-radius:0;background:radial-gradient(ellipse at 50% 38%,#294665,#0b1728 72%)}#stage:fullscreen #avatarCanvas{width:100%;height:100%}#stage:fullscreen #stageLabel{display:none}#stage:fullscreen #avatarSizeControl{display:none}#stage:fullscreen #stageButtons{top:env(safe-area-inset-top,12px);right:env(safe-area-inset-right,12px)}
+body.fullscreen-mode header,body.fullscreen-mode #panel,body.fullscreen-mode #avatarSizeControl{display:none}body.fullscreen-mode main{padding:0;gap:0}body.fullscreen-mode #stage{border:0;border-radius:0}
+@media(max-width:760px){#avatarSizeControl{top:54px;left:8px;width:170px;padding:7px 9px}header{height:48px;padding:0 10px}.brand{font-size:16px}main{flex-direction:column;padding:7px;gap:7px}#stage{flex:1;min-height:0}#panel{width:100%;max-width:none;min-width:0;height:47%;padding:9px;gap:7px}#messages{min-height:45px}#status{font-size:10px}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","@pixiv/three-vrm":"https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.0.0/lib/three-vrm.module.js","@pixiv/three-vrm-animation":"https://cdn.jsdelivr.net/npm/@pixiv/three-vrm-animation@3.0.0/lib/three-vrm-animation.module.js"}}
+</script>
+</head>
+<body>
+<div id="app">
+<header><div class="brand">JYOTIRVANI <span>AI</span></div><div id="status">Loading Jyoti…</div></header>
+<main>
+<section id="stage" aria-label="Jyoti 3D character"><canvas id="avatarCanvas"></canvas><div id="avatarSizeControl"><label for="avatarSizeSlider">Avatar size <strong id="avatarSizeValue">1.5×</strong></label><input id="avatarSizeSlider" type="range" min="1" max="3" step="0.1" value="1.5"></div><div id="stageButtons"><button id="fullscreenBtn">⛶ Full Screen</button></div><div id="stageLabel">JYOTIRVANI · Jyoti</div></section>
+<section id="panel">
+<h2>Chat with Jyoti</h2>
+<div id="messages" aria-live="polite"><div class="message bot">Namaste! I am Jyoti. How can I help you?</div></div>
+<div id="searchRow"><label for="searchToggle">AI Search (if enabled on server)</label><input id="searchToggle" type="checkbox"></div>
+<div id="inputRow"><input id="messageInput" placeholder="Ask Jyoti something…" autocomplete="off"><button id="sendBtn">Send</button></div>
+<div id="mainControls"><button id="startBtn">▶ Start Voice</button><button id="stopVoiceBtn" disabled>Stop Voice</button></div>
+<div id="voiceHint">Tap Start once. Jyoti will listen, send your question after you finish speaking, answer aloud, then listen again. Microphone permission is required.</div>
+<div id="fileControls"><button id="uploadVRMBtn">Upload VRM</button><button id="uploadAnimationsBtn">Upload VRMA files</button><input id="vrmInput" type="file" accept=".vrm,model/gltf-binary"><input id="animationInput" type="file" accept=".vrma,.glb,.gltf" multiple></div>
+<div id="manualTitle">Available animation controls</div><div id="manualAnimations"></div>
+<div class="hint">Manual controls appear for animations that load successfully. Upload additional VRMA files to add missing movements.</div>
+</section>
+</main></div>
+<script type="module">
+import * as THREE from "three";
+import {GLTFLoader} from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js";
+import {VRMLoaderPlugin,VRMUtils} from "@pixiv/three-vrm";
+import {VRMAnimationLoaderPlugin,createVRMAnimationClip} from "@pixiv/three-vrm-animation";
+
+const $=id=>document.getElementById(id);
+const stage=$("stage"),canvas=$("avatarCanvas"),statusEl=$("status"),messages=$("messages"),input=$("messageInput");
+const bundledAnimations=["FullBody","Relax","Sleepy","LookAround","Pose","Thinking","Greeting","Clapping","Spin","Squat","Jump","Peace","Blush","Surprised","Dance2","Sad","Goodbye","Angry","Wave","StandingIdle"];
+let scene,camera,renderer,clock,vrm=null,mixer=null,currentAction=null,currentAnimationName="";
+const clips=new Map(),objectURLs=[];
+let speaking=false,thinking=false,listening=false,userSpeaking=false,requestInProgress=false,searchEnabled=false;
+let voiceSession=false,standby=false,recognition=null,recognitionRunning=false,recognitionRestartTimer=null,finalTranscript="",interimTranscript="",animationTimer=null,sequenceToken=0,sequenceIndex=0,thinkingStartedAt=0,voiceStartBusy=false;
+let mouthPhase=0,currentAnswerText="",avatarScale=1.5,speechStopRequested=false,recognitionForTTS=false;
+const durations={Relax:5000,Pose:2000,Clapping:3000,Jump:2000,Sleepy:4000,Wave:4000};
+function status(s){statusEl.textContent=s}
+function addMessage(text,who){const el=document.createElement("div");el.className="message "+who;el.textContent=String(text);messages.appendChild(el);messages.scrollTop=messages.scrollHeight}
+function setExpression(name,value){try{vrm?.expressionManager?.setValue(name,value)}catch{}}
+function clearSequence(){sequenceToken++;if(animationTimer){clearTimeout(animationTimer);animationTimer=null}}
+function safePlay(name,loop=false,fade=.45){if(!vrm||!mixer)return false;const clip=clips.get(name);if(!clip){console.info("Animation unavailable; skipped:",name);return false}const action=mixer.clipAction(clip);if(currentAction&&currentAction!==action){currentAction.fadeOut(fade)}action.stop();action.reset();action.enabled=true;action.setEffectiveTimeScale(1);action.setEffectiveWeight(1);action.setLoop(THREE.LoopOnce,1);action.clampWhenFinished=true;action.fadeIn(fade).play();currentAction=action;currentAnimationName=name;status("Jyoti · "+name);return true}
+function runSequence(names,ms,loop=true){
+ clearSequence();const token=sequenceToken;sequenceIndex=0;
+ const step=()=>{
+  if(token!==sequenceToken)return;
+  let attempts=0;
+  while(attempts<names.length&&!clips.has(names[sequenceIndex])){sequenceIndex=(sequenceIndex+1)%names.length;attempts++}
+  if(attempts===names.length){status("Waiting for animation files to load");return}
+  const name=names[sequenceIndex],clip=clips.get(name);
+  safePlay(name,false,.5);
+  const requested=typeof ms==="function"?ms(name,sequenceIndex):ms;
+  const natural=(clip?.duration||2.5)*1000;
+  const wait=Math.max(700,Math.min(natural,Number(requested)||natural));
+  sequenceIndex++;
+  if(sequenceIndex>=names.length){if(!loop)return;sequenceIndex=0}
+  animationTimer=setTimeout(step,Math.max(500,wait-220));
+ };
+ step();
+}
+async function playSequenceOnce(names){
+ clearSequence();const token=sequenceToken;
+ for(const name of names){
+  if(token!==sequenceToken)return false;
+  const clip=clips.get(name);if(!clip)continue;
+  safePlay(name,false,.45);
+  await new Promise(resolve=>setTimeout(resolve,Math.max(500,(clip.duration||2.2)*1000-120)));
+ }
+ return token===sequenceToken;
+}
+function preActivation(){runSequence(["StandingIdle","Relax"],null,true)}
+function danceWaiting(){runSequence(["StandingIdle","Relax"],null,true)}
+function userTalking(){runSequence(["Relax","Thinking"],null,true)}
+function thinkingSequence(){thinkingStartedAt=Date.now();runSequence(["Thinking","Pose"],null,true)}
+function answerSequence(){runSequence(["Pose","Relax"],null,true)}
+function formalGreeting(){return playSequenceOnce(["Greeting","Wave"])}
+function setStageForState(){
+ if(standby)return;
+ if(requestInProgress&&thinking){thinkingSequence();return}
+ if(speaking){answerSequence();return}
+ if(userSpeaking){userTalking();return}
+ if(listening){danceWaiting();return}
+ preActivation();
+}
+function normalizeVoiceWords(value){
+ let t=String(value||"").toLowerCase().normalize("NFKD").replace(/[’']/g,"").replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim();
+ t=t.replace(/\bpro\s+to\s+call\b/g,"protocol").replace(/\bpro\s+tocol\b/g,"protocol").replace(/\bprotokol\b/g,"protocol");
+ t=t.replace(/\bjodi\b/g,"jyoti").replace(/\bjothy\b/g,"jyoti").replace(/\bjoti\b/g,"jyoti").replace(/\bjotirwani\b/g,"jyotirvani").replace(/\bjotirvani\b/g,"jyotirvani").replace(/\bjyotirwani\b/g,"jyotirvani");
+ return t.split(" ").filter(Boolean);
+}
+function nearWord(a,b){
+ if(a===b)return true;
+ if(Math.abs(a.length-b.length)>1)return false;
+ let i=0,j=0,edits=0;
+ while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++}else{edits++;if(edits>1)return false;if(a.length>=b.length)i++;if(b.length>=a.length)j++}}
+ if(i<a.length||j<b.length)edits++;
+ return edits<=1;
+}
+function hasPhrase(tokens,phrase){
+ for(let i=0;i<=tokens.length-phrase.length;i++){
+  if(phrase.every((w,k)=>nearWord(tokens[i+k],w)))return true;
+ }
+ return false;
+}
+function detectPowerCommand(text){
+ const words=normalizeVoiceWords(text);
+ if(hasPhrase(words,["jyoti","nirvana","protocol"])||hasPhrase(words,["jyoti","nirvana","mode"])||hasPhrase(words,["jyotirvani","nirvana","mode"])||hasPhrase(words,["jyotirvani","nirvana","protocol"]))return "standby";
+ if(hasPhrase(words,["jyoti","nexus","protocol"])||hasPhrase(words,["jyoti","nexus","mode"])||hasPhrase(words,["jyotirvani","nexus","protocol"])||hasPhrase(words,["roll","back","to","action"]))return "wake";
+ return null;
+}
+function enterStandby(){
+ standby=true;speaking=false;thinking=false;listening=false;userSpeaking=false;requestInProgress=false;
+ if(window.speechSynthesis)window.speechSynthesis.cancel();
+ setExpression("aa",0);clearSequence();status("Jyoti · Nirvana Protocol · Standby");
+ const playNext=(name,next)=>{
+  if(clips.has(name)){const clip=clips.get(name);safePlay(name,false,.45);const duration=Math.max(700,(clip?.duration||2.4)*1000-120);setTimeout(()=>{if(standby&&next)playNext(next,null);else if(standby)status("Jyoti is in standby · say Jyoti Nexus Protocol to wake")},duration)}
+  else if(next)playNext(next,null);
+ };
+ playNext("LookAround","Goodbye");
+}
+function exitStandby(){
+ if(!standby)return;
+ standby=false;clearSequence();status("Jyoti · Nexus Protocol · Active");preActivation();
+}
+function handlePowerCommand(text){
+ const command=detectPowerCommand(text);
+ if(command==="standby"){enterStandby();return true}
+ if(command==="wake"){if(standby)exitStandby();else status("Jyoti is already active");return true}
+ return false;
+}
+function init3D(){scene=new THREE.Scene();scene.background=new THREE.Color(0x0b1728);camera=new THREE.PerspectiveCamera(30,1,.1,100);camera.position.set(0,1.4,3.5);renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.outputColorSpace=THREE.SRGBColorSpace;scene.add(new THREE.HemisphereLight(0xffffff,0x53627a,2));const key=new THREE.DirectionalLight(0xffffff,2.1);key.position.set(1,2,3);scene.add(key);const fill=new THREE.DirectionalLight(0x8acfff,.8);fill.position.set(-2,1,-2);scene.add(fill);clock=new THREE.Clock();resize();window.addEventListener("resize",resize);renderer.setAnimationLoop(render)}
+function resize(){if(!renderer||!camera)return;const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);if(vrm)fitAvatar()}
+function fitAvatar(){if(!vrm)return;vrm.scene.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(vrm.scene);if(box.isEmpty())return;const size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());const height=Math.max(size.y,1.4),fov=THREE.MathUtils.degToRad(camera.fov);const dv=(height*.5)/Math.tan(fov*.5),dh=(size.x*.5)/(Math.tan(fov*.5)*Math.max(camera.aspect,.25));/* 1.48 is the original framing margin; dividing by 1.5 makes Jyoti approximately 50% larger. */const distance=Math.max(dv,dh)*(1.48/avatarScale);camera.position.set(center.x,center.y,center.z+distance);camera.near=Math.max(.01,distance/100);camera.far=distance*100;camera.lookAt(center);camera.updateProjectionMatrix()}
+function render(){const dt=Math.min(clock.getDelta(),.05);if(mixer)mixer.update(dt);if(vrm){vrm.update(dt);if(speaking){mouthPhase+=dt*13;setExpression("aa",.12+.58*Math.abs(Math.sin(mouthPhase)))}else setExpression("aa",0)}renderer.render(scene,camera)}
+async function loadVRMA(name,url){if(!vrm||!mixer)return false;try{const loader=new GLTFLoader();loader.register(p=>new VRMAnimationLoaderPlugin(p));const gltf=await loader.loadAsync(url);const anim=gltf.userData.vrmAnimations?.[0];if(!anim)throw Error("No VRM animation found");clips.set(name,createVRMAnimationClip(anim,vrm));addManualButton(name);return true}catch(err){console.warn("Could not load animation",name,err);return false}}
+function playManualAnimation(name){clearSequence();if(!safePlay(name,false))return false;return true}
+function addManualButton(name){const host=$("manualAnimations");if(host.querySelector(`[data-manual="${CSS.escape(name)}"]`))return;const b=document.createElement("button");b.textContent=name;b.dataset.manual=name;b.addEventListener("click",()=>playManualAnimation(name));host.appendChild(b)}
+async function loadBundledAnimations(){const names=[...new Set(bundledAnimations)];const results=await Promise.all(names.map(n=>loadVRMA(n,`animations/${n}.vrma`)));const ok=names.filter((n,i)=>results[i]);console.log(`Loaded ${ok.length}/${names.length} bundled animations`,ok);return ok.length}
+async function loadVRM(source){status("Loading Jyoti's 3D model…");try{const loader=new GLTFLoader();loader.register(p=>new VRMLoaderPlugin(p));const gltf=await loader.loadAsync(source);const next=gltf.userData.vrm;if(!next)throw Error("This file is not a valid VRM avatar");if(vrm){scene.remove(vrm.scene);VRMUtils.deepDispose(vrm.scene)}vrm=next;vrm.scene.rotation.y=Math.PI;scene.add(vrm.scene);mixer=new THREE.AnimationMixer(vrm.scene);mixer.addEventListener("finished",event=>{if(event.action===currentAction){currentAction=null;setStageForState()}});currentAction=null;clips.clear();$("manualAnimations").replaceChildren();fitAvatar();status("Jyoti loaded · loading animations…");const count=await loadBundledAnimations();status(`Jyoti ready · ${count} animations loaded`);setStageForState();return true}catch(err){console.error("VRM load failed",err);status("3D model error: "+(err?.message||err));addMessage("The 3D model could not be loaded. Check that the VRM file is in the expected assets/model folder or upload it manually.","bot");return false}}
+async function uploadVRM(file){const url=URL.createObjectURL(file);objectURLs.push(url);await loadVRM(url)}
+$("uploadVRMBtn").addEventListener("click",()=>$("vrmInput").click());$("uploadAnimationsBtn").addEventListener("click",()=>$("animationInput").click());
+$("vrmInput").addEventListener("change",async e=>{const f=e.target.files?.[0];if(f)await uploadVRM(f);e.target.value=""});
+$("animationInput").addEventListener("change",async e=>{const files=[...(e.target.files||[])];let ok=0;for(const f of files){const name=f.name.replace(/\.(vrma|glb|gltf)$/i,"");const url=URL.createObjectURL(f);objectURLs.push(url);if(await loadVRMA(name,url))ok++}status(`${ok} of ${files.length} uploaded animation(s) loaded`);setStageForState();e.target.value=""});
+function detectCommand(text){const t=text.toLowerCase();const danceMatch=t.match(/\bdance\s*([1-5])\b/);if(danceMatch)return "Dance"+danceMatch[1];const rules=[[["spin","spinning","turn around"],"Spin"],[["clap","clapping"],"Clapping"],[["wave","waving"],"Wave"],[["dance","dancing"],"Dance2"],[["jump","jumping"],"Jump"],[["squat"],"Squat"],[["peace sign","peace"],"Peace"],[["goodbye","say bye"],"Goodbye"],[["greet","greeting"],"Greeting"],[["think","thinking"],"Thinking"],[["look around"],"LookAround"],[["sleepy","sleep"],"Sleepy"],[["angry"],"Angry"],[["surprised"],"Surprised"],[["sad"],"Sad"],[["pose"],"Pose"]];for(const [words,name] of rules)if(words.some(w=>t.includes(w)))return name;return null}
+function stopJyotiSpeaking(){
+ speechStopRequested=true;
+ if(window.speechSynthesis)window.speechSynthesis.cancel();
+ speaking=false;setExpression("aa",0);clearSequence();
+ status("Jyoti stopped speaking · listening for your next instruction");
+ if(voiceSession)restartListening(250);else preActivation();
+}
+function isStopCommand(text){const w=normalizeVoiceWords(text);return w.length>0&&(w.join(" ")==="stop"||w.join(" ")==="stop speaking"||w.join(" ")==="stop jyoti"||w.join(" ")==="jyoti stop");}
+function isIntroCommand(text){const w=normalizeVoiceWords(text);return w.length>=4&&w[0]==="hey"&&["jyoti","jyotirvani"].includes(w[1])&&w.slice(2).join(" ").startsWith("introduce yourself");}
+function speak(text){return new Promise(resolve=>{if(!(window.speechSynthesis&&window.SpeechSynthesisUtterance)){resolve();return}currentAnswerText=String(text||"");window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-IN";u.rate=.96;u.pitch=.92;const voices=window.speechSynthesis.getVoices();const en=voices.filter(v=>/^en/i.test(v.lang));const preferred=en.find(v=>/male|david|mark|guy|daniel/i.test(v.name));if(preferred)u.voice=preferred;else if(en.length)u.voice=en[0];speaking=true;thinking=false;listening=false;userSpeaking=false;speechStopRequested=false;setStageForState();status("Jyoti is answering…");if(voiceSession){recognitionForTTS=true;restartListening(250)}u.onend=()=>{speaking=false;setExpression("aa",0);resolve()};u.onerror=()=>{speaking=false;setExpression("aa",0);resolve()};window.speechSynthesis.speak(u)})}
+async function sendMessage(raw){const text=String(raw||"").trim();if(!text)return;if(isStopCommand(text)){stopJyotiSpeaking();return}if(handlePowerCommand(text))return;if(standby)return;if(requestInProgress)return;addMessage(text,"user");input.value="";requestInProgress=true;thinking=true;listening=false;userSpeaking=false;clearSequence();thinkingSequence();status("Jyoti is thinking…");let cleanText=text;let answerStyle="";if(/\bdirect\s*[.!?]*$/i.test(cleanText)){cleanText=cleanText.replace(/\bdirect\s*[.!?]*$/i,"").trim();answerStyle=" Give a direct, concise answer without unnecessary detail."}else if(/\bexpanded\s*[.!?]*$/i.test(cleanText)){cleanText=cleanText.replace(/\bexpanded\s*[.!?]*$/i,"").trim();answerStyle=" Give a detailed explanation with useful additional information and interesting facts."}const introMatch=isIntroCommand(text);const command=detectCommand(text);if(command){requestInProgress=false;thinking=false;clearSequence();const ok=safePlay(command,false);addMessage(ok?`Playing ${command}.`:`The ${command} animation is not loaded. Upload its VRMA file to use it.`,"bot");if(ok){if(voiceSession)restartListening()}else if(voiceSession)restartListening();else preActivation();return}
+try{const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:cleanText+answerStyle,mode:searchEnabled?"search":"chat",search:searchEnabled})});if(!response.ok)throw Error(`Chat server returned ${response.status}`);const data=await response.json();const answer=data.reply??data.response??data.answer??data.text;if(typeof answer!=="string"||!answer.trim())throw Error("The server returned no answer");addMessage(answer,"bot");thinking=false;requestInProgress=false;if(introMatch)await formalGreeting();else{clearSequence();answerSequence()}await speak(answer)}catch(err){console.error("Chat request failed",err);addMessage("I couldn't reach the AI service. Please check the server connection and try again.","bot");thinking=false;requestInProgress=false}finally{speaking=false;thinking=false;requestInProgress=false;setExpression("aa",0);if(voiceSession)restartListening();else preActivation()}}
+$("sendBtn").addEventListener("click",()=>sendMessage(input.value));input.addEventListener("keydown",e=>{if(e.key==="Enter")sendMessage(input.value)});$("searchToggle").addEventListener("change",e=>{searchEnabled=e.target.checked});
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+function initRecognition(){
+ if(!SpeechRecognition){addMessage("Automatic voice conversation is not supported in this browser. Please use a current version of Chrome.","bot");return false}
+ recognition=new SpeechRecognition();recognition.lang="en-IN";recognition.continuous=true;recognition.interimResults=true;recognition.maxAlternatives=3;
+ recognition.onstart=()=>{recognitionRunning=true;finalTranscript="";interimTranscript="";if(standby){listening=false;status("Nirvana Protocol · waiting for Jyoti Nexus Protocol");return}listening=true;userSpeaking=false;status("Jyoti is listening…");danceWaiting()};
+ recognition.onresult=e=>{
+  let finalPart="",interimPart="";
+  for(let i=e.resultIndex;i<e.results.length;i++){
+   const result=e.results[i];
+   if(result.isFinal)finalPart+=result[0].transcript;
+   else interimPart+=result[0].transcript;
+  }
+  if(finalPart)finalTranscript+=" "+finalPart;
+  if(interimPart){interimTranscript=interimPart;if(!standby&&!speaking&&!userSpeaking){userSpeaking=true;listening=true;userTalking()}}
+  const liveText=(finalPart+" "+interimPart).trim();
+  if(speaking&&isStopCommand(liveText)){finalTranscript="";interimTranscript="";stopJyotiSpeaking()}
+ };
+ recognition.onerror=e=>{
+  console.warn("Speech recognition error",e.error);recognitionRunning=false;
+  if(!voiceSession)return;
+  if(e.error==="not-allowed"||e.error==="service-not-allowed"){voiceSession=false;updateVoiceButtons();status("Microphone permission was denied");addMessage("Please allow microphone access in your browser, then press Start Voice again.","bot");preActivation()}
+  else if(e.error!=="aborted"){listening=false;userSpeaking=false;restartListening(1000)}
+ };
+ recognition.onend=()=>{
+  recognitionRunning=false;
+  if(!voiceSession)return;
+  const transcript=(finalTranscript||interimTranscript).trim();finalTranscript="";interimTranscript="";const capturedDuringTTS=recognitionForTTS;recognitionForTTS=false;
+  if(transcript&&isStopCommand(transcript)){stopJyotiSpeaking();return}
+  if(transcript&&handlePowerCommand(transcript)){restartListening(500);return}
+  if(standby){listening=false;userSpeaking=false;restartListening(500);return}
+  if(capturedDuringTTS&&!isStopCommand(transcript)){listening=false;userSpeaking=false;restartListening(speaking?250:350);return}
+  if(speaking){restartListening(250);return}
+  if(requestInProgress)return;
+  listening=false;userSpeaking=false;
+  if(transcript){
+   const words=normalizeVoiceWords(transcript);
+   if(words.length&&words[words.length-1]==="friend"){restartListening(300);return}
+   sendMessage(transcript);
+  }else restartListening(300);
+ };
+ return true;
+}
+function startRecognition(){if(!voiceSession||!recognition||recognitionRunning||(requestInProgress&&!speaking))return;try{recognition.start()}catch(err){console.warn("Could not start microphone",err);restartListening(800)}}
+function restartListening(delay=450){if(!voiceSession)return;clearTimeout(recognitionRestartTimer);recognitionRestartTimer=setTimeout(()=>{if(voiceSession&&!recognitionRunning&&(!requestInProgress||speaking))startRecognition()},delay)}
+function updateVoiceButtons(){$("startBtn").classList.toggle("active",voiceSession);$("startBtn").textContent=voiceSession?"● Voice Active":"▶ Start Voice";$("stopVoiceBtn").disabled=!voiceSession}
+$("startBtn").addEventListener("click",()=>{if(voiceSession)return;if(!recognition&&!initRecognition())return;voiceSession=true;updateVoiceButtons();status("Starting microphone…");danceWaiting();startRecognition()});
+$("stopVoiceBtn").addEventListener("click",()=>{voiceSession=false;standby=false;clearTimeout(recognitionRestartTimer);if(recognition&&recognitionRunning){try{recognition.stop()}catch{}}if(window.speechSynthesis)window.speechSynthesis.cancel();speaking=false;listening=false;userSpeaking=false;thinking=false;requestInProgress=false;updateVoiceButtons();preActivation();status("Voice conversation stopped")});
+$("fullscreenBtn").addEventListener("click",async()=>{try{if(!document.fullscreenElement){await stage.requestFullscreen()}else await document.exitFullscreen()}catch(err){console.warn("Fullscreen unavailable",err);document.body.classList.toggle("fullscreen-mode");setTimeout(resize,120)}});
+document.addEventListener("fullscreenchange",()=>{const on=!!document.fullscreenElement;document.body.classList.toggle("fullscreen-mode",on);$("fullscreenBtn").textContent=on?"✕ Exit Full Screen":"⛶ Full Screen";setTimeout(resize,150)});
+window.addEventListener("beforeunload",()=>{objectURLs.forEach(URL.revokeObjectURL);clearTimeout(recognitionRestartTimer);clearSequence()});
+const avatarSizeSlider=$("avatarSizeSlider"),avatarSizeValue=$("avatarSizeValue");avatarSizeSlider.addEventListener("input",()=>{avatarScale=Number(avatarSizeSlider.value);avatarSizeValue.textContent=avatarScale.toFixed(1)+"×";if(vrm)fitAvatar()});
+init3D();preActivation();loadVRM("assets/model/model (1).vrm");
+</script>
+</body></html>
