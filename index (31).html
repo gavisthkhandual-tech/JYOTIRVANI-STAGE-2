@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081321">
+<title>JYOTIRVANI AI</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#000000;color:#f3f7ff}
+body{overflow:hidden}button,input{font:inherit}button{border:1px solid #3b5a7c;border-radius:10px;background:#1a304a;color:#fff;padding:10px 13px;font-weight:650;cursor:pointer;touch-action:manipulation}button:hover{background:#254969}button:disabled{opacity:.45;cursor:not-allowed}
+#app{position:relative;z-index:1;height:100dvh;min-height:0;display:flex;flex-direction:column}header{height:56px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:rgba(0,0,0,.38);backdrop-filter:blur(5px);border-bottom:1px solid #16434a}.brand{font-weight:850;letter-spacing:2px;font-size:19px}.brand span{color:#62c9ff}#status{font-size:12px;color:#a9c4df;text-align:right;max-width:55%}
+main{flex:1;min-height:0;display:flex;gap:12px;padding:12px}#stage{position:relative;flex:1;min-width:0;min-height:0;overflow:visible;border:0;border-radius:0;background:transparent}#avatarCanvas{position:fixed;inset:0;z-index:0;display:block;width:100vw;height:100dvh;outline:none;pointer-events:none}#stageButtons{position:absolute;top:12px;right:12px;z-index:5}#stageLabel{position:absolute;left:14px;bottom:12px;color:#c4d9ee;font-size:12px;pointer-events:none}
+#panel{position:relative;z-index:2;width:365px;max-width:44%;min-width:260px;min-height:0;display:flex;flex-direction:column;gap:9px;padding:12px;border:1px solid rgba(0,255,255,.28);border-radius:16px;background:rgba(0,0,0,.48);backdrop-filter:blur(5px)}h2{font-size:16px;margin:0}.hint{font-size:11px;color:#a8bfd6;line-height:1.4}#messages{flex:1;min-height:80px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:3px}.message{max-width:95%;padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap}.user{align-self:flex-end;background:#19496e}.bot{align-self:flex-start;background:#23334a}#inputRow{display:flex;gap:7px}#messageInput{flex:1;min-width:0;background:#081321;color:#fff;border:1px solid #3b526c;border-radius:9px;padding:11px;font-size:14px}#searchRow{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:#0b1728;border-radius:9px;font-size:13px}#searchToggle{width:18px;height:18px;accent-color:#51bfff}#mainControls,#fileControls,#manualAnimations{display:flex;flex-wrap:wrap;gap:7px}#mainControls button,#fileControls button,#manualAnimations button{font-size:12px;padding:8px 10px}#fileControls input{display:none}#manualTitle{font-size:12px;color:#c4d9ee;font-weight:700;margin-top:1px}#faceTitle{font-size:12px;color:#c4d9ee;font-weight:700;margin-top:2px}#faceControls{display:flex;flex-wrap:wrap;gap:6px}#faceControls button{font-size:11px;padding:7px 9px;background:#102b35;border-color:#167080}#startBtn{background:#116448;border-color:#248b68}#startBtn.active{background:#7a2d39;border-color:#a84a59}#voiceHint{font-size:11px;color:#a8bfd6;line-height:1.35}#interruptBtn{display:none!important}
+#stage:fullscreen{width:100vw;height:100dvh;border:0;border-radius:0;background:transparent}#stage:fullscreen #avatarCanvas{position:fixed;inset:0;width:100vw;height:100dvh}#stage:fullscreen #stageLabel{display:none}#stage:fullscreen #stageButtons{top:env(safe-area-inset-top,12px);right:env(safe-area-inset-right,12px)}
+body.fullscreen-mode header,body.fullscreen-mode #panel{display:none}body.fullscreen-mode main{padding:0;gap:0}body.fullscreen-mode #stage{border:0;border-radius:0}
+@media(max-width:760px){header{height:48px;padding:0 10px}.brand{font-size:16px}main{flex-direction:column;padding:7px;gap:7px}#stage{flex:1;min-height:0}#panel{width:100%;max-width:none;min-width:0;height:47%;padding:9px;gap:7px}#messages{min-height:45px}#status{font-size:10px}}
+#stageButtons,#stageLabel{position:absolute;z-index:3}#stageLabel{color:#00ffff;text-shadow:0 0 8px #00ffff}#avatarSizeControl{position:absolute;z-index:4;top:58px;left:14px;width:min(220px,48vw);padding:9px 11px;border:1px solid rgba(0,255,255,.42);border-radius:12px;background:rgba(0,12,18,.72);backdrop-filter:blur(8px);box-shadow:0 0 18px rgba(0,255,255,.12)}#avatarSizeControl label{display:flex;justify-content:space-between;gap:8px;color:#d9fbff;font-size:12px}#avatarSizeControl strong{color:#00ffff}#avatarSize{display:block;width:100%;margin:7px 0 0;accent-color:#00ffff;touch-action:pan-y}#stage:fullscreen #avatarSizeControl{top:calc(env(safe-area-inset-top,0px) + 58px)}
+@media(max-width:760px){#panel{height:47%;background:rgba(0,0,0,.55);border-color:rgba(0,255,255,.3)}main{background:transparent}#avatarSizeControl{top:54px;left:8px;width:170px;padding:7px 9px}}
+
+/* Immersive view: show only Jyoti, with no slider, labels or buttons. */
+#stage:fullscreen #avatarSizeControl,#stage:fullscreen #stageButtons,#stage:fullscreen #stageLabel,#stage:fullscreen #fileControls,body.fullscreen-mode #avatarSizeControl,body.fullscreen-mode #stageButtons,body.fullscreen-mode #stageLabel,body.fullscreen-mode #fileControls{display:none!important}
+
+#stage #fileControls{position:absolute;z-index:4;top:154px;left:14px;display:flex;flex-wrap:wrap;gap:7px;width:min(230px,52vw);padding:8px;border:1px solid rgba(0,255,255,.35);border-radius:12px;background:rgba(0,12,18,.72);backdrop-filter:blur(8px);box-shadow:0 0 18px rgba(0,255,255,.10)}
+#stage #fileControls button{font-size:12px;padding:8px 10px;white-space:nowrap}
+#stage #fileControls input{display:none}
+@media(max-width:760px){#stage #fileControls{top:143px;left:8px;width:170px;gap:6px;padding:7px}#stage #fileControls button{font-size:11px;padding:7px 8px}}
+#stage:fullscreen #fileControls,body.fullscreen-mode #fileControls{display:none!important}
+
+/* Subtle holographic display treatment: scan lines, cyan bloom and a moving scan sweep. */
+#hologramFx{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden;opacity:.72;background:radial-gradient(ellipse at 50% 48%,rgba(0,255,255,.075),transparent 48%),repeating-linear-gradient(0deg,rgba(0,255,255,.045) 0 1px,transparent 1px 4px);mix-blend-mode:screen}
+#hologramFx:after{content:"";position:absolute;left:0;right:0;top:-22%;height:20%;background:linear-gradient(180deg,transparent,rgba(0,255,255,.16),rgba(0,255,255,.035),transparent);filter:blur(5px);animation:holoScan 6s linear infinite}
+@keyframes holoScan{0%{transform:translateY(0)}100%{transform:translateY(720%)}}
+
+/* Always-visible microphone state, including immersive/fullscreen mode. */
+#micIndicator{position:absolute;right:14px;bottom:14px;z-index:20;display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(0,0,0,.68);backdrop-filter:blur(8px);box-shadow:0 2px 12px rgba(0,0,0,.35);pointer-events:none}
+#micIndicator svg{width:17px;height:17px;fill:none;stroke:#aab5c2;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#micIndicator .micDot{width:8px;height:8px;border-radius:50%;background:#7b8794;box-shadow:0 0 0 2px rgba(123,135,148,.16)}
+#micIndicator.mic-on{border-color:rgba(50,235,125,.65);box-shadow:0 0 13px rgba(50,235,125,.22)}
+#micIndicator.mic-on svg{stroke:#45f08a}
+#micIndicator.mic-on .micDot{background:#35ed7b;box-shadow:0 0 9px #35ed7b}
+#micIndicator .micLabel{font-size:10px;letter-spacing:.35px;color:#d7e1ea}
+#micIndicator.mic-on .micLabel{color:#8bffb5}
+@media(max-width:760px){#micIndicator{right:9px;bottom:9px;padding:7px 8px;gap:6px}#micIndicator svg{width:16px;height:16px}}
+
+/* Quick settings, protocol announcements and restrained voice-reactive hologram rings. */
+#settingsToggle{position:fixed;top:12px;right:12px;z-index:40;width:42px;height:42px;padding:0;border-radius:50%;font-size:19px;background:rgba(7,24,39,.88);border-color:rgba(0,238,255,.55);box-shadow:0 0 16px rgba(0,220,255,.16)}
+#settingsPanel{position:fixed;top:62px;right:12px;z-index:41;width:min(290px,calc(100vw - 24px));padding:14px;border:1px solid rgba(0,238,255,.42);border-radius:15px;background:rgba(3,13,25,.94);backdrop-filter:blur(14px);box-shadow:0 12px 36px rgba(0,0,0,.48),0 0 22px rgba(0,220,255,.12);display:none;gap:13px}
+#settingsPanel.open{display:grid}
+.settingsHead{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:800;letter-spacing:.6px;color:#dffcff}
+.settingsHead button{padding:4px 9px;font-size:12px}
+.settingControl{display:grid;gap:5px}.settingControl label{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#cce8f4}.settingControl strong{color:#54eaff;font-variant-numeric:tabular-nums}.settingControl input{width:100%;accent-color:#00eaff;touch-action:pan-y}
+#protocolBanner{position:fixed;left:50%;top:17%;z-index:25;transform:translate(-50%,-12px) scale(.96);width:min(440px,calc(100vw - 36px));padding:17px 20px;border:1px solid rgba(68,245,255,.72);border-radius:16px;text-align:center;background:linear-gradient(120deg,rgba(3,19,35,.94),rgba(0,53,68,.88),rgba(3,19,35,.94));box-shadow:0 0 22px rgba(0,238,255,.22),inset 0 0 22px rgba(0,238,255,.08);opacity:0;pointer-events:none;transition:opacity .28s ease,transform .28s ease}
+#protocolBanner.show{opacity:1;transform:translate(-50%,0) scale(1)}
+#protocolBanner .protocolName{font-size:clamp(17px,4vw,23px);font-weight:900;letter-spacing:2px;color:#dfffff;text-shadow:0 0 12px #00dfff}
+#protocolBanner .protocolDetail{margin-top:6px;font-size:11px;letter-spacing:1.7px;color:#8bdce9}
+#protocolBanner:after{content:"";display:block;height:2px;margin:12px auto 0;width:0;background:#42f4ff;box-shadow:0 0 10px #42f4ff;animation:protocolLine 1.15s ease forwards}
+@keyframes protocolLine{to{width:100%}}
+#voiceAura{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .3s ease}
+#voiceAura.active{opacity:1}
+#voiceAura:before,#voiceAura:after{content:"";position:absolute;left:50%;top:49%;width:min(58vw,460px);height:min(72vh,620px);border:1px solid rgba(0,238,255,.22);border-radius:50%;transform:translate(-50%,-50%) scale(.96);box-shadow:0 0 22px rgba(0,238,255,.08),inset 0 0 22px rgba(0,238,255,.04)}
+#voiceAura:after{width:min(48vw,370px);height:min(64vh,540px);border-color:rgba(88,194,255,.17);transform:translate(-50%,-50%) scale(1.02)}
+#voiceAura.active:before{animation:voicePulse 1.65s ease-in-out infinite}
+#voiceAura.active:after{animation:voicePulse 2.1s ease-in-out infinite reverse}
+@keyframes voicePulse{0%,100%{opacity:.38;transform:translate(-50%,-50%) scale(.97)}50%{opacity:.9;transform:translate(-50%,-50%) scale(1.035)}}
+@media(max-width:760px){#settingsToggle{top:7px;right:7px;width:38px;height:38px}#settingsPanel{top:52px;right:7px}#protocolBanner{top:13%}}
+body.fullscreen-mode #settingsToggle{display:none}body.fullscreen-mode #settingsPanel{display:none!important}
+
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","@pixiv/three-vrm":"https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.0.0/lib/three-vrm.module.js","@pixiv/three-vrm-animation":"https://cdn.jsdelivr.net/npm/@pixiv/three-vrm-animation@3.0.0/lib/three-vrm-animation.module.js"}}
+</script>
+</head>
+<body>
+<div id="app">
+<header><div class="brand">JYOTIRVANI <span>AI</span></div><div id="status">Loading Jyoti…</div></header>
+<main>
+<section id="stage" aria-label="Jyoti 3D character"><canvas id="avatarCanvas"></canvas><div id="voiceAura" aria-hidden="true"></div><div id="micIndicator" class="mic-off" role="status" aria-label="Microphone off" title="Microphone off"><span class="micDot"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v4m-4 0h8"/></svg><span class="micLabel">MIC OFF</span></div><div id="hologramFx" aria-hidden="true"></div><div id="stageButtons"><button id="fullscreenBtn">⛶ Full Screen</button></div><div id="protocolBanner" role="status" aria-live="polite"><div class="protocolName" id="protocolName">NEXUS PROTOCOL</div><div class="protocolDetail" id="protocolDetail">SYSTEM ONLINE</div></div><button id="settingsToggle" type="button" aria-label="Quick settings" title="Quick settings">⚙</button><section id="settingsPanel" aria-label="Quick settings"><div class="settingsHead"><span>QUICK SETTINGS</span><button id="settingsClose" type="button">Close</button></div><div class="settingControl"><label for="voiceVolume"><span>Voice volume</span><strong id="voiceVolumeValue">80%</strong></label><input id="voiceVolume" type="range" min="0" max="100" step="5" value="80"></div><div class="settingControl"><label for="voiceSpeed"><span>Speaking speed</span><strong id="voiceSpeedValue">1.0×</strong></label><input id="voiceSpeed" type="range" min="0.7" max="1.5" step="0.1" value="1"></div><div class="settingControl"><label for="quickAvatarSize"><span>Avatar size</span><strong id="quickAvatarSizeValue">100%</strong></label><input id="quickAvatarSize" type="range" min="60" max="180" step="5" value="100"></div><div class="hint">Settings are saved on this device.</div></section><div id="avatarSizeControl"><label for="avatarSize">Avatar size <strong id="avatarSizeValue">100%</strong></label><input id="avatarSize" type="range" min="60" max="180" step="5" value="100"></div><div id="fileControls"><button id="uploadVRMBtn" type="button">Upload VRM</button><button id="uploadAnimationsBtn" type="button">Upload VRMA</button><input id="vrmInput" type="file" accept=".vrm,model/gltf-binary"><input id="animationInput" type="file" accept=".vrma,.glb,.gltf" multiple></div><div id="stageLabel">JYOTIRVANI · Jyoti</div></section>
+<section id="panel">
+<h2>Chat with Jyoti</h2>
+<div id="messages" aria-live="polite"><div class="message bot">Namaste! I am Jyoti. How can I help you?</div></div>
+<div id="searchRow"><label for="searchToggle">AI Search (if enabled on server)</label><input id="searchToggle" type="checkbox"></div>
+<div id="inputRow"><input id="messageInput" placeholder="Ask Jyoti something…" autocomplete="off"><button id="sendBtn">Send</button></div>
+<div id="mainControls"><button id="startBtn">▶ Start Voice</button><button id="interruptBtn" disabled>Stop Jyoti Speaking</button><button id="stopVoiceBtn" disabled>Stop Voice</button></div>
+<div id="voiceHint">Tap Start Voice once. Say “Jyoti Nirvana Protocol” (or “Jyoti Nirvana mode”) for standby; the microphone stays active. Say “Jyoti Nexus Protocol” to wake Jyoti. End a question with “Direct” for a short answer or “Expand” for a detailed answer. While Jyoti speaks, only “OVER” interrupts her; all other recognised speech is ignored. Microphone permission is required.</div>
+
+<div id="manualTitle">Available animation controls</div><div id="manualAnimations"></div>
+<div id="faceTitle">Facial expressions</div><div id="faceControls"><button data-face="neutral">Neutral</button><button data-face="happy">Happy</button><button data-face="sad">Sad</button><button data-face="angry">Angry</button><button data-face="surprised">Surprised</button><button data-face="relaxed">Relaxed</button><button data-face="blink">Blink</button></div><div class="hint">Facial expression buttons work when the loaded VRM model includes those expressions.</div><div class="hint">Manual controls appear for animations that load successfully. Upload additional VRMA files to add missing movements.</div>
+</section>
+</main></div>
+<script type="module">
+import * as THREE from "three";
+import {GLTFLoader} from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js";
+import {VRMLoaderPlugin,VRMUtils} from "@pixiv/three-vrm";
+import {VRMAnimationLoaderPlugin,createVRMAnimationClip} from "@pixiv/three-vrm-animation";
+
+const $=id=>document.getElementById(id);
+const stage=$("stage"),canvas=$("avatarCanvas"),statusEl=$("status"),messages=$("messages"),input=$("messageInput");
+const bundledAnimations=["FullBody","Relax","Sleepy","LookAround","Pose","Thinking","Greeting","Clapping","Spin","Squat","Jump","Peace","Blush","Surprised","Dance2","Sad","Goodbye","Angry","Shoot","Wave","StandingIdle"];
+let scene,camera,renderer,clock,vrm=null,mixer=null,currentAction=null,heldAction=null,currentAnimationName="";
+const clips=new Map(),objectURLs=[];
+let speaking=false,thinking=false,listening=false,userSpeaking=false,requestInProgress=false,searchEnabled=false;
+let voiceSession=false,standbyMode=false,recognition=null,recognitionRunning=false,recognitionRestartTimer=null,speechSubmitTimer=null,finalTranscript="",interimTranscript="",animationTimer=null,sequenceToken=0,sequenceIndex=0,thinkingStartedAt=0,voiceStartBusy=false,interruptionMode=false,ignoreVoiceUntil=0;
+let mouthPhase=0,currentAnswerText="",activeFace="neutral",blinkUntil=0,nextBlinkAt=0;
+let speechVolume=.8,speechRate=1,protocolBannerTimer=null,voiceAuraGroup=null,voiceAuraMaterials=[];
+let avatarBaseY=0,avatarBaseRotation=Math.PI,avatarZoom=1;
+const durations={Relax:5000,Pose:2000,Clapping:3000,Jump:2000,Sleepy:4000,Wave:4000};
+function status(s){statusEl.textContent=s}
+function showProtocolBanner(name,detail){
+  const banner=$("protocolBanner");if(!banner)return;
+  $("protocolName").textContent=name;$("protocolDetail").textContent=detail;
+  banner.classList.remove("show");void banner.offsetWidth;banner.classList.add("show");
+  clearTimeout(protocolBannerTimer);protocolBannerTimer=setTimeout(()=>banner.classList.remove("show"),2600);
+}
+function saveQuickSettings(){try{localStorage.setItem("jyotirvaniQuickSettings",JSON.stringify({volume:speechVolume,rate:speechRate,avatar:avatarZoom*100}))}catch{}}
+function initQuickSettings(){
+  let saved={};try{saved=JSON.parse(localStorage.getItem("jyotirvaniQuickSettings")||"{}")}catch{}
+  if(Number.isFinite(saved.volume))speechVolume=Math.max(0,Math.min(1,saved.volume));
+  if(Number.isFinite(saved.rate))speechRate=Math.max(.7,Math.min(1.5,saved.rate));
+  if(Number.isFinite(saved.avatar))avatarZoom=Math.max(.6,Math.min(1.8,saved.avatar/100));
+  const volume=$("voiceVolume"),speed=$("voiceSpeed"),size=$("quickAvatarSize"),avatar=$("avatarSize");
+  volume.value=Math.round(speechVolume*100);speed.value=speechRate;size.value=Math.round(avatarZoom*100);avatar.value=Math.round(avatarZoom*100);
+  $("voiceVolumeValue").textContent=volume.value+"%";$("voiceSpeedValue").textContent=Number(speed.value).toFixed(1)+"×";$("quickAvatarSizeValue").textContent=size.value+"%";
+  $("avatarSizeValue").textContent=avatar.value+"%";
+  const panel=$("settingsPanel");$("settingsToggle").addEventListener("click",()=>panel.classList.toggle("open"));$("settingsClose").addEventListener("click",()=>panel.classList.remove("open"));
+  volume.addEventListener("input",()=>{speechVolume=Number(volume.value)/100;$("voiceVolumeValue").textContent=volume.value+"%";saveQuickSettings()});
+  speed.addEventListener("input",()=>{speechRate=Number(speed.value);$("voiceSpeedValue").textContent=speechRate.toFixed(1)+"×";saveQuickSettings()});
+  const updateAvatar=value=>{avatarZoom=Number(value)/100;avatar.value=value;size.value=value;$("avatarSizeValue").textContent=value+"%";$("quickAvatarSizeValue").textContent=value+"%";fitAvatar();saveQuickSettings()};
+  size.addEventListener("input",()=>updateAvatar(size.value));avatar.addEventListener("input",()=>updateAvatar(avatar.value));
+}
+function setVoiceAura(active){$("voiceAura")?.classList.toggle("active",!!active)}
+function setMicIndicator(active){
+  const el=$("micIndicator");
+  if(!el)return;
+  const on=!!active;
+  el.classList.toggle("mic-on",on);
+  el.classList.toggle("mic-off",!on);
+  el.setAttribute("aria-label",on?"Microphone on and listening":"Microphone off");
+  el.title=on?"Microphone on and listening":"Microphone off";
+  const label=el.querySelector(".micLabel");
+  if(label)label.textContent=on?"MIC ON":"MIC OFF";
+}
+function addMessage(text,who){const el=document.createElement("div");el.className="message "+who;el.textContent=String(text);messages.appendChild(el);messages.scrollTop=messages.scrollHeight}
+function setExpression(name,value){try{vrm?.expressionManager?.setValue(name,value)}catch{}}
+const facePresets=["happy","angry","sad","relaxed","surprised","neutral","blink","blinkLeft","blinkRight","aa","ih","ou","ee","oh"];
+function setFaceExpression(name){if(!vrm?.expressionManager){status("This VRM has no expression manager");return false}for(const preset of facePresets)setExpression(preset,0);activeFace=name;if(name!=="neutral")setExpression(name,1);status("Jyoti · "+name+" expression");return true}
+function initFaceControls(){document.querySelectorAll("[data-face]").forEach(button=>button.addEventListener("click",()=>setFaceExpression(button.dataset.face)))}
+function clearSequence(){sequenceToken++;if(animationTimer){clearTimeout(animationTimer);animationTimer=null}}
+function safePlay(name,loop=false,fade=.28){if(!vrm||!mixer)return false;const clip=clips.get(name);if(!clip){console.info("Animation unavailable; skipped:",name);return false}const action=mixer.clipAction(clip);if(currentAction&&currentAction!==action)currentAction.fadeOut(fade);if(heldAction&&heldAction!==action)heldAction.fadeOut(fade);heldAction=null;action.reset();action.enabled=true;action.setEffectiveTimeScale(1);action.setEffectiveWeight(1);action.setLoop(loop?THREE.LoopRepeat:THREE.LoopOnce,loop?Infinity:1);action.clampWhenFinished=!loop;action.fadeIn(fade).play();currentAction=action;currentAnimationName=name;status("Jyoti · "+name);return true}
+function runSequence(names,ms,loop=true){clearSequence();const token=sequenceToken;sequenceIndex=0;const step=()=>{if(token!==sequenceToken)return;let attempts=0;while(attempts<names.length&&!clips.has(names[sequenceIndex])){sequenceIndex=(sequenceIndex+1)%names.length;attempts++}if(attempts===names.length){status("Waiting for animation files to load");return}const name=names[sequenceIndex];safePlay(name,true,.35);const wait=typeof ms==="function"?ms(name,sequenceIndex):ms;sequenceIndex=(sequenceIndex+1)%names.length;animationTimer=setTimeout(step,wait);};step()}
+let lastStageAnimationState="";
+function playStageOnce(state,name,loop=false){if(lastStageAnimationState===state)return;lastStageAnimationState=state;clearSequence();if(name&&clips.has(name))safePlay(name,loop,.35);else{if(currentAction){currentAction.fadeOut(.25);currentAction=null}if(heldAction){heldAction.fadeOut(.25);heldAction=null}}}
+// Calm presentation: relaxed idle while listening, one restrained hand gesture while explaining.
+function preActivation(){playStageOnce("ready","Relax",true)}
+function danceWaiting(){playStageOnce("listening",clips.has("Relax")?"Relax":"StandingIdle",true)}
+function userTalking(){playStageOnce("user-speaking",clips.has("Relax")?"Relax":"StandingIdle",true)}
+function thinkingSequence(){playStageOnce("thinking","Thinking",false)}
+function answerSequence(){playStageOnce("answering","Pose",false)}
+function setStageForState(){if(requestInProgress&&thinking){thinkingSequence();return}if(speaking){answerSequence();return}if(userSpeaking){userTalking();return}if(listening){danceWaiting();return}preActivation()}
+function init3D(){scene=new THREE.Scene();scene.background=new THREE.Color(0x000000);camera=new THREE.PerspectiveCamera(30,1,.1,100);camera.position.set(0,1.4,3.5);renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.outputColorSpace=THREE.SRGBColorSpace;scene.add(new THREE.HemisphereLight(0xffffff,0x39465a,2.2));const key=new THREE.DirectionalLight(0xffffff,2.4);key.position.set(1,2,3);scene.add(key);const fill=new THREE.DirectionalLight(0x62dfff,1.0);fill.position.set(-2,1,-2);scene.add(fill);const rim=new THREE.DirectionalLight(0x00ffff,1.15);rim.position.set(0,2,-3);scene.add(rim);const glow=new THREE.PointLight(0x00ffff,1.1,8);glow.position.set(0,1.5,1.8);scene.add(glow);const halo=new THREE.Mesh(new THREE.TorusGeometry(.72,.012,8,96),new THREE.MeshBasicMaterial({color:0x00ffff,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false}));halo.rotation.x=Math.PI/2;halo.position.y=-.02;halo.name="hologramFloorHalo";scene.add(halo);const halo2=new THREE.Mesh(new THREE.TorusGeometry(.88,.006,6,96),new THREE.MeshBasicMaterial({color:0x00aaff,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false}));halo2.rotation.x=Math.PI/2;halo2.position.y=-.018;halo2.name="hologramFloorHaloOuter";scene.add(halo2);
+  voiceAuraGroup=new THREE.Group();voiceAuraGroup.name="voiceReactiveAura";voiceAuraMaterials=[];
+  for(let i=0;i<3;i++){const mat=new THREE.MeshBasicMaterial({color:i===1?0x62cfff:0x00f0ff,transparent:true,opacity:.12+i*.025,blending:THREE.AdditiveBlending,depthWrite:false});const ring=new THREE.Mesh(new THREE.TorusGeometry(.66+i*.12,.006,6,100),mat);ring.scale.set(1,1.62,1);ring.position.z=-.28-i*.012;ring.rotation.z=(i-1)*.08;voiceAuraGroup.add(ring);voiceAuraMaterials.push(mat)}scene.add(voiceAuraGroup);
+  clock=new THREE.Clock();resize();window.addEventListener("resize",resize);renderer.setAnimationLoop(render)}
+function resize(){if(!renderer||!camera)return;const w=Math.max(1,window.innerWidth),h=Math.max(1,window.innerHeight);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);if(vrm)fitAvatar()}
+function fitAvatar(){if(!vrm)return;vrm.scene.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(vrm.scene);if(box.isEmpty())return;const size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());const height=Math.max(size.y,1.4),fov=THREE.MathUtils.degToRad(camera.fov);const dv=(height*.5)/Math.tan(fov*.5),dh=(size.x*.5)/(Math.tan(fov*.5)*Math.max(camera.aspect,.25));/* Fit the complete avatar, then apply the user's adjustable zoom. */const distance=Math.max(dv,dh)*(1.48/1.5)/avatarZoom;camera.position.set(center.x,center.y,center.z+distance);camera.near=Math.max(.01,distance/100);camera.far=distance*100;camera.lookAt(center);camera.updateProjectionMatrix()}
+function render(){const dt=Math.min(clock.getDelta(),.05);if(mixer)mixer.update(dt);const t=clock.elapsedTime;const halo=scene.getObjectByName("hologramFloorHalo");const haloOuter=scene.getObjectByName("hologramFloorHaloOuter");if(halo){halo.rotation.z=t*.12;halo.material.opacity=.42+.12*Math.sin(t*1.7)}if(haloOuter){haloOuter.rotation.z=-t*.09;haloOuter.material.opacity=.25+.1*Math.sin(t*1.3)}
+  if(voiceAuraGroup){const active=userSpeaking;const target=active?1:((listening&&!standbyMode)?.42:.16);voiceAuraGroup.visible=true;voiceAuraGroup.position.set(0,vrm?1.05:1.05,-.25);const pulse=active?(1+.035*Math.sin(t*7)):(1+.008*Math.sin(t*1.6));voiceAuraGroup.scale.set(pulse,pulse,pulse);voiceAuraGroup.rotation.z=active?Math.sin(t*1.4)*.045:Math.sin(t*.22)*.012;voiceAuraMaterials.forEach((m,i)=>{m.opacity=target*(.55+i*.12)})}
+  setVoiceAura(userSpeaking);if(vrm){vrm.update(dt);vrm.scene.position.y=avatarBaseY;vrm.scene.rotation.y=avatarBaseRotation;if(speaking){mouthPhase+=dt*10;const mouth=Math.abs(Math.sin(mouthPhase));setExpression("aa",.08+.48*mouth);setExpression("ih",.12*Math.max(0,Math.sin(mouthPhase*0.55)))}else{setExpression("aa",0);setExpression("ih",0)}if(t>nextBlinkAt&&!speaking){blinkUntil=t+.13;nextBlinkAt=t+3.2+Math.random()*2.8}setExpression("blink",t<blinkUntil?1:0)}renderer.render(scene,camera)}
+async function loadVRMA(name,url){if(!vrm||!mixer)return false;try{const loader=new GLTFLoader();loader.register(p=>new VRMAnimationLoaderPlugin(p));const gltf=await loader.loadAsync(url);const anim=gltf.userData.vrmAnimations?.[0];if(!anim)throw Error("No VRM animation found");clips.set(name,createVRMAnimationClip(anim,vrm));addManualButton(name);return true}catch(err){console.warn("Could not load animation",name,err);return false}}
+function playManualAnimation(name){clearSequence();if(!safePlay(name,false))return false;return true}
+function addManualButton(name){const host=$("manualAnimations");if(host.querySelector(`[data-manual="${CSS.escape(name)}"]`))return;const b=document.createElement("button");b.textContent=name;b.dataset.manual=name;b.addEventListener("click",()=>playManualAnimation(name));host.appendChild(b)}
+async function loadBundledAnimations(){const names=[...new Set(bundledAnimations)];const results=await Promise.all(names.map(n=>loadVRMA(n,`animations/${n}.vrma`)));const ok=names.filter((n,i)=>results[i]);console.log(`Loaded ${ok.length}/${names.length} bundled animations`,ok);return ok.length}
+function applyHumanLook(root){/* Preserve the real human textures and facial detail, then add a restrained cyan hologram rim. */root.traverse(object=>{if(!object.isMesh)return;object.frustumCulled=false;const materials=Array.isArray(object.material)?object.material:[object.material];for(const material of materials){if(!material)continue;/* VRM MToon materials expose a dedicated rim-light effect. */if(material.rimColor){material.rimColor.set(0x00ffff);material.rimLightingMix=.92;material.parametricRimFresnelPower=1.55;material.parametricRimLift=.2;material.outlineColor?.set?.(0x00eaff);if(typeof material.outlineWidth==="number")material.outlineWidth=Math.max(material.outlineWidth,.0025);}/* Standard materials keep their original maps and base colors. */if(material.emissive){material.emissive.set(0x004b58);material.emissiveIntensity=Math.max(material.emissiveIntensity||0,.42);}material.needsUpdate=true;}});}
+async function loadVRM(source){status("Loading Jyoti's 3D model…");try{const loader=new GLTFLoader();loader.register(p=>new VRMLoaderPlugin(p));const gltf=await loader.loadAsync(source);const next=gltf.userData.vrm;if(!next)throw Error("This file is not a valid VRM avatar");if(vrm){scene.remove(vrm.scene);VRMUtils.deepDispose(vrm.scene)}vrm=next;vrm.scene.rotation.y=Math.PI;avatarBaseRotation=Math.PI;avatarBaseY=vrm.scene.position.y;applyHumanLook(vrm.scene);scene.add(vrm.scene);mixer=new THREE.AnimationMixer(vrm.scene);mixer.addEventListener("finished",event=>{if(event.action===currentAction){heldAction=event.action;currentAction=null;}});currentAction=null;heldAction=null;lastStageAnimationState="";clips.clear();$("manualAnimations").replaceChildren();setFaceExpression("neutral");nextBlinkAt=clock.elapsedTime+2.5;fitAvatar();status("Jyoti loaded · loading animations…");const count=await loadBundledAnimations();status(`Jyoti ready · ${count} animations loaded`);setStageForState();return true}catch(err){console.error("VRM load failed",err);status("3D model error: "+(err?.message||err));addMessage("The 3D model could not be loaded. Check that VRoid Hair Sample Male.vrm is in the repository root or upload it manually.","bot");return false}}
+async function uploadVRM(file){const url=URL.createObjectURL(file);objectURLs.push(url);await loadVRM(url)}
+$("uploadVRMBtn").addEventListener("click",()=>$("vrmInput").click());$("uploadAnimationsBtn").addEventListener("click",()=>$("animationInput").click());
+$("vrmInput").addEventListener("change",async e=>{const f=e.target.files?.[0];if(f)await uploadVRM(f);e.target.value=""});
+$("animationInput").addEventListener("change",async e=>{const files=[...(e.target.files||[])];let ok=0;for(const f of files){const name=f.name.replace(/\.(vrma|glb|gltf)$/i,"");const url=URL.createObjectURL(f);objectURLs.push(url);if(await loadVRMA(name,url))ok++}status(`${ok} of ${files.length} uploaded animation(s) loaded`);setStageForState();e.target.value=""});
+function detectCommand(text){const t=text.toLowerCase();const danceMatch=t.match(/\bdance\s*([1-5])\b/);if(danceMatch)return "Dance"+danceMatch[1];const rules=[[["spin","spinning","turn around"],"Spin"],[["clap","clapping"],"Clapping"],[["wave","waving"],"Wave"],[["dance","dancing"],"Dance2"],[["jump","jumping"],"Jump"],[["squat"],"Squat"],[["peace sign","peace"],"Peace"],[["goodbye","say bye"],"Goodbye"],[["greet","greeting"],"Greeting"],[["think","thinking"],"Thinking"],[["look around"],"LookAround"],[["sleepy","sleep"],"Sleepy"],[["angry"],"Angry"],[["surprised"],"Surprised"],[["sad"],"Sad"],[["pose"],"Pose"]];for(const [words,name] of rules)if(words.some(w=>t.includes(w)))return name;return null}
+function normalizeVoiceCommand(text){
+  return String(text||"").toLowerCase().replace(/[’']/g,"").replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim();
+}
+function isOverCommand(text){
+  const t=normalizeVoiceCommand(text);
+  return /^(?:(?:hey|please|jyoti|hey jyoti)\s+)?over$/.test(t);
+}
+function isStandbyCommand(text){
+  const t=normalizeVoiceCommand(text);
+  return t==="jyoti nirvana protocol" || t==="jyoti nirvana mode";
+}
+function isWakeCommand(text){
+  const t=normalizeVoiceCommand(text);
+  return t==="jyoti nexus protocol";
+}
+function enterStandby(){
+  /* Switch to standby first, then acknowledge through Jyoti's normal voice.
+     The microphone remains active; while she speaks, only OVER is accepted. */
+  standbyMode=true;
+  if(window.speechSynthesis)window.speechSynthesis.cancel();
+  speaking=false;thinking=false;userSpeaking=false;listening=true;
+  finalTranscript="";interimTranscript="";
+  clearSequence();preActivation();
+  status("Nirvana protocol getting activated…");
+  showProtocolBanner("NIRVANA PROTOCOL","STANDBY MODE ACTIVATING");
+  speak("Nirvana protocol getting activated.");
+}
+function wakeJyoti(){
+  /* Clear any leftover phrase/timer from standby and leave standby mode. */
+  standbyMode=false;
+  listening=true;userSpeaking=false;
+  clearTimeout(speechSubmitTimer);speechSubmitTimer=null;
+  finalTranscript="";interimTranscript="";
+  status("Activated Nexus protocol…");
+  showProtocolBanner("NEXUS PROTOCOL","SYSTEM ACTIVATING · LISTENING READY");
+  danceWaiting();
+  /* Use a shorter post-confirmation quiet period than normal answers, then
+     make sure Chrome's recognition session is running for the next question. */
+  speak("Activated Nexus protocol.",450);
+}
+function interruptSpeech(){
+  if(!speaking)return;
+  window.speechSynthesis.cancel();
+  speaking=false;interruptionMode=false;ignoreVoiceUntil=Date.now()+700;
+  finalTranscript="";interimTranscript="";
+  $('interruptBtn').disabled=true;
+  setExpression("aa",0);
+  status("OVER detected · Jyoti stopped and is listening");
+  listening=voiceSession&&!standbyMode;
+  if(voiceSession&&!standbyMode)danceWaiting();
+}
+function speak(text,postSpeechQuietMs=1500){
+  return new Promise(resolve=>{
+    if(!(window.speechSynthesis&&window.SpeechSynthesisUtterance)){resolve();return}
+    currentAnswerText=String(text||"");
+    window.speechSynthesis.cancel();
+    /* No Friend/OVER suffix: OVER is reserved exclusively as the interruption command. */
+    const spokenText=currentAnswerText.trim();
+    if(!spokenText){resolve();return}
+    const u=new SpeechSynthesisUtterance(spokenText);
+    u.lang="en-IN";u.rate=speechRate;u.volume=speechVolume;u.pitch=.92;
+    const voices=window.speechSynthesis.getVoices();
+    const en=voices.filter(v=>/^en/i.test(v.lang));
+    const preferred=en.find(v=>/male|david|mark|guy|daniel/i.test(v.name));
+    if(preferred)u.voice=preferred;else if(en.length)u.voice=en[0];
+    speaking=true;thinking=false;listening=!!voiceSession;userSpeaking=false;interruptionMode=true;ignoreVoiceUntil=0;
+    finalTranscript="";interimTranscript="";
+    $('interruptBtn').disabled=true;
+    setStageForState();
+    status(voiceSession?"Jyoti is speaking · say OVER to interrupt":"Jyoti is answering…");
+    let settled=false;
+    const finish=()=>{
+      if(settled)return;settled=true;
+      speaking=false;interruptionMode=false;ignoreVoiceUntil=Date.now()+postSpeechQuietMs;
+      finalTranscript="";interimTranscript="";
+      $('interruptBtn').disabled=true;
+      setExpression("aa",0);
+      if(voiceSession){
+        if(standbyMode){status("Jyoti is in standby · microphone remains active");preActivation()}
+        else{listening=true;status("Jyoti is listening…");danceWaiting();if(!recognitionRunning)restartListening(80)}
+      }
+      resolve();
+    };
+    u.onend=finish;u.onerror=finish;
+    window.speechSynthesis.speak(u);
+  });
+}
+function weatherDescription(code){const map={0:"clear sky",1:"mainly clear",2:"partly cloudy",3:"overcast",45:"fog",48:"depositing rime fog",51:"light drizzle",53:"moderate drizzle",55:"dense drizzle",56:"freezing drizzle",57:"heavy freezing drizzle",61:"slight rain",63:"moderate rain",65:"heavy rain",66:"freezing rain",67:"heavy freezing rain",71:"slight snow",73:"moderate snow",75:"heavy snow",77:"snow grains",80:"slight rain showers",81:"moderate rain showers",82:"violent rain showers",85:"slight snow showers",86:"heavy snow showers",95:"thunderstorm",96:"thunderstorm with light hail",99:"thunderstorm with heavy hail"};return map[code]||"weather conditions"}
+function isWeatherQuestion(text){return /\b(weather|temperature|forecast|rain|raining|umbrella|wind speed|humidity)\b/i.test(text)}
+function isDateTimeQuestion(text){const q=String(text||"").toLowerCase().replace(/[’]/g,"'");return /\b(what(?:'s| is) the time|what time is it|what is the time|tell me (?:the )?time|current time|time right now|what(?:'s| is) the date|what date is it|tell me (?:today's )?date|today's date|date today|what day is (?:it|today)|what is the day|date and time|time and date)\b/i.test(q)}
+async function getLiveInformation(question){const asksWeather=isWeatherQuestion(question),asksClock=isDateTimeQuestion(question);if(!asksWeather&&!asksClock)return null;const now=new Date();const dateText=new Intl.DateTimeFormat("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Asia/Kolkata"}).format(now);const timeText=new Intl.DateTimeFormat("en-IN",{hour:"numeric",minute:"2-digit",second:"2-digit",hour12:true,timeZone:"Asia/Kolkata"}).format(now);let answer="";if(asksClock)answer=`The current date is ${dateText}, and the time in India is ${timeText}.`;if(asksWeather){try{const url="https://api.open-meteo.com/v1/forecast?latitude=26.7271&longitude=88.3953&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FKolkata&forecast_days=1";const response=await fetch(url);if(!response.ok)throw new Error("Weather service unavailable");const data=await response.json();const c=data.current||{},d=data.daily||{};const weather=`Current weather in Siliguri: ${weatherDescription(c.weather_code)}, ${Math.round(c.temperature_2m)}°C (feels like ${Math.round(c.apparent_temperature)}°C). Humidity is ${c.relative_humidity_2m}%, wind speed is ${c.wind_speed_10m} km/h, and today's rain probability is ${d.precipitation_probability_max?.[0]??"unavailable"}%. Today's expected temperature range is ${Math.round(d.temperature_2m_min?.[0])}°C to ${Math.round(d.temperature_2m_max?.[0])}°C.`;answer=answer?answer+" "+weather:weather}catch(err){console.warn("Live weather lookup failed",err);answer=answer?answer+" I couldn't retrieve the live weather just now.":"I couldn't retrieve the live weather just now. Please check your internet connection."}}return answer}
+function parseAnswerStyle(raw){const original=String(raw||"").trim();const match=original.match(/(?:^|[\s,.;!?])(?:direct|expand)\s*[.!?]*$/i);if(!match)return {question:original,style:"normal"};const style=/expand/i.test(match[0])?"expand":"direct";const question=original.slice(0,match.index).trim().replace(/[\s,.;!?]+$/g,"");return {question,style};}
+async function sendMessage(raw){const parsed=parseAnswerStyle(raw);const text=parsed.question;if(!text||requestInProgress||standbyMode)return;clearTimeout(speechSubmitTimer);speechSubmitTimer=null;finalTranscript="";interimTranscript="";userSpeaking=false;addMessage(text+(parsed.style==="normal"?"":` · ${parsed.style.toUpperCase()} response`),"user");input.value="";requestInProgress=true;thinking=true;listening=false;userSpeaking=false;clearSequence();thinkingSequence();status("Jyoti is thinking…");const command=detectCommand(text);if(command){requestInProgress=false;thinking=false;clearSequence();lastStageAnimationState="manual-command";const ok=safePlay(command,false);addMessage(ok?`Playing ${command}.`:`The ${command} animation is not loaded. Upload its VRMA file to use it.`,"bot");if(ok){if(voiceSession)restartListening()}else if(voiceSession)restartListening();else preActivation();return}
+try{const liveAnswer=await getLiveInformation(text);if(liveAnswer){addMessage(liveAnswer,"bot");thinking=false;requestInProgress=false;clearSequence();answerSequence();await speak(liveAnswer);return}
+const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:parsed.style==="direct"?`Answer DIRECTLY in the shortest useful form. Give only the requested answer, with no introduction, extra explanation, or unrelated details. Question: ${text}`:parsed.style==="expand"?`Give an EXPANDED answer. Explain the answer clearly with useful details, units, conversions, and context where relevant. Question: ${text}`:text,mode:searchEnabled?"search":"chat",search:searchEnabled})});if(!response.ok)throw Error(`Chat server returned ${response.status}`);const data=await response.json();const answer=data.reply??data.response??data.answer??data.text;if(typeof answer!=="string"||!answer.trim())throw Error("The server returned no answer");addMessage(answer,"bot");thinking=false;requestInProgress=false;clearSequence();answerSequence();await speak(answer)}catch(err){console.error("Chat request failed",err);addMessage("I couldn't reach the AI service. Please check the server connection and try again.","bot");thinking=false;requestInProgress=false}finally{speaking=false;thinking=false;requestInProgress=false;setExpression("aa",0);if(voiceSession)restartListening();else preActivation()}}
+$("sendBtn").addEventListener("click",()=>sendMessage(input.value));input.addEventListener("keydown",e=>{if(e.key==="Enter")sendMessage(input.value)});$("searchToggle").addEventListener("change",e=>{searchEnabled=e.target.checked});
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+function startRecognition(){
+  if(!voiceSession||!recognition||recognitionRunning)return;
+  try{recognition.start()}catch(err){setMicIndicator(false);console.warn("Could not start microphone",err);restartListening(450)}
+}
+function restartListening(delay=350){
+  if(!voiceSession)return;
+  clearTimeout(recognitionRestartTimer);
+  recognitionRestartTimer=setTimeout(()=>{
+    if(voiceSession&&!recognitionRunning)startRecognition();
+  },delay);
+}
+/* Submit a complete phrase shortly after speech ends. Final results use a
+   short settling delay; interim-only results get a longer pause so Chrome
+   has time to correct the words before they are sent. */
+function scheduleVoiceSubmission(delay){
+  clearTimeout(speechSubmitTimer);
+  speechSubmitTimer=setTimeout(()=>{
+    speechSubmitTimer=null;
+    if(!voiceSession||standbyMode||speaking||requestInProgress)return;
+    const phrase=[finalTranscript,interimTranscript].filter(Boolean).join(" ").trim();
+    finalTranscript="";interimTranscript="";userSpeaking=false;setVoiceAura(false);
+    if(phrase)sendMessage(phrase);
+  },delay);
+}
+function initRecognition(){
+  if(!SpeechRecognition){
+    addMessage("Automatic voice conversation is not supported in this browser. Please use a current version of Chrome.","bot");
+    return false;
+  }
+  recognition=new SpeechRecognition();
+  recognition.lang="en-IN";
+  recognition.continuous=true;
+  recognition.interimResults=true;
+  recognition.maxAlternatives=3;
+
+  recognition.onstart=()=>{
+    recognitionRunning=true;
+    setMicIndicator(true);
+    listening=true;
+    status(standbyMode?"Jyoti is in standby · microphone remains active":(speaking?"Jyoti is speaking · say OVER to interrupt":"Jyoti is listening…"));
+    if(!speaking&&!standbyMode)danceWaiting();
+  };
+
+  recognition.onresult=e=>{
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      const result=e.results[i];
+      const alternatives=[];
+      for(let a=0;a<result.length;a++){
+        const spoken=String(result[a].transcript||"").trim();
+        if(spoken)alternatives.push(spoken);
+      }
+      if(!alternatives.length)continue;
+
+      /* During TTS, inspect speech only for the exact OVER command.
+         Every other recognised phrase is discarded and never reaches /api/chat. */
+      if(speaking){
+        if(alternatives.some(isOverCommand))interruptSpeech();
+        continue;
+      }
+
+      /* Standby keeps the microphone running, but accepts only the wake phrase. */
+      if(standbyMode){
+        if(alternatives.some(isWakeCommand))wakeJyoti();
+        continue;
+      }
+
+      /* Protocol commands are handled before normal questions. */
+      if(alternatives.some(isStandbyCommand)){
+        enterStandby();
+        continue;
+      }
+      if(alternatives.some(isWakeCommand)){
+        wakeJyoti();
+        continue;
+      }
+
+      /* Discard any delayed recognizer result from Jyoti's own TTS immediately after it ends. */
+      if(Date.now()<ignoreVoiceUntil)continue;
+      if(requestInProgress)continue;
+      const transcript=String(result[0].transcript||"").trim();
+      if(!transcript)continue;
+      if(result.isFinal){
+        /* Keep all final chunks instead of dropping earlier words. */
+        finalTranscript=[finalTranscript,transcript].filter(Boolean).join(" ").trim();
+        interimTranscript="";
+        scheduleVoiceSubmission(450);
+      }else{
+        interimTranscript=transcript;
+        if(!userSpeaking){userSpeaking=true;listening=true;userTalking()}setVoiceAura(true)
+        scheduleVoiceSubmission(900);
+      }
+    }
+  };
+
+  recognition.onerror=e=>{
+    console.warn("Speech recognition error",e.error);
+    recognitionRunning=false;
+    setMicIndicator(false);
+    if(!voiceSession)return;
+    if(e.error==="not-allowed"||e.error==="service-not-allowed"){
+      voiceSession=false;standbyMode=false;updateVoiceButtons();
+      status("Microphone permission was denied");
+      addMessage("Please allow microphone access in your browser, then press Start Voice again.","bot");
+      preActivation();
+    }else if(e.error!=="aborted"){
+      restartListening(700);
+    }
+  };
+
+  recognition.onend=()=>{
+    recognitionRunning=false;
+    setMicIndicator(false);
+    if(!voiceSession)return;
+    /* Do not erase a phrase when Chrome closes and restarts its recognition session. */
+    restartListening(120);
+  };
+  return true;
+}
+function updateVoiceButtons(){$("startBtn").classList.toggle("active",voiceSession);$("startBtn").textContent=voiceSession?"● Voice Active":"▶ Start Voice";$("stopVoiceBtn").disabled=!voiceSession;if(!voiceSession)setMicIndicator(false)}
+$("startBtn").addEventListener("click",()=>{if(voiceSession)return;if(!recognition&&!initRecognition())return;voiceSession=true;standbyMode=false;updateVoiceButtons();status("Starting microphone…");danceWaiting();startRecognition()});
+$("interruptBtn").addEventListener("click",interruptSpeech);
+$("stopVoiceBtn").addEventListener("click",()=>{voiceSession=false;standbyMode=false;interruptionMode=false;clearTimeout(recognitionRestartTimer);setMicIndicator(false);if(recognition&&recognitionRunning){try{recognition.stop()}catch{}}if(window.speechSynthesis)window.speechSynthesis.cancel();speaking=false;listening=false;userSpeaking=false;thinking=false;requestInProgress=false;$("interruptBtn").disabled=true;updateVoiceButtons();preActivation();status("Voice conversation stopped")});
+$("fullscreenBtn").addEventListener("click",async()=>{try{if(!document.fullscreenElement){await stage.requestFullscreen()}else await document.exitFullscreen()}catch(err){console.warn("Fullscreen unavailable",err);document.body.classList.toggle("fullscreen-mode");setTimeout(resize,120)}});
+document.addEventListener("fullscreenchange",()=>{const on=!!document.fullscreenElement;document.body.classList.toggle("fullscreen-mode",on);$("fullscreenBtn").textContent=on?"✕ Exit Full Screen":"⛶ Full Screen";setTimeout(resize,150)});
+window.addEventListener("beforeunload",()=>{objectURLs.forEach(URL.revokeObjectURL);clearTimeout(recognitionRestartTimer);clearSequence()});
+setMicIndicator(false);init3D();initFaceControls();initQuickSettings();preActivation();loadVRM("./VRoid%20Hair%20Sample%20Male.vrm");
+</script>
+</body></html>
