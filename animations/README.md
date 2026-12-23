@@ -1,1 +1,0 @@
-Jyotirvani animations.
